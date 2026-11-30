@@ -164,7 +164,7 @@ async function PesananSayaContent() {
           </p>
           <Link
             href="/setor"
-            className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-cedar px-4 text-sm font-bold text-cedar-foreground hover:opacity-90"
+            className="btn-terracotta mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition-all"
           >
             <Recycle className="size-4" aria-hidden="true" />
             <span>Tambah Setoran Kayu</span>
@@ -197,57 +197,93 @@ async function PesananSayaContent() {
             </Link>
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-xs">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border bg-secondary/40 text-xs font-bold text-muted-foreground uppercase">
-                <tr>
-                  <th className="px-4 py-3.5">ID Pesanan</th>
-                  <th className="px-4 py-3.5">Produk</th>
-                  <th className="px-4 py-3.5">Toko Penjual</th>
-                  <th className="px-4 py-3.5">Total Harga</th>
-                  <th className="px-4 py-3.5">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {orders.map((order) => {
-                  const seller = getSellerMeta(order.penjual);
-                  return (
-                    <tr key={order.id} className="hover:bg-muted/30">
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <strong className="font-bold text-foreground">
+          <>
+            {/* Mobile Card Stack */}
+            <div className="space-y-3 md:hidden">
+              {orders.map((order) => {
+                const seller = getSellerMeta(order.penjual);
+                return (
+                  <article
+                    key={order.id}
+                    className="rounded-xl border border-border bg-card p-4 shadow-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-mono text-xs font-bold text-foreground">
                           #TMB-{order.id}
-                        </strong>
-                        {order.tanggalPesan && (
-                          <p className="text-xs text-muted-foreground">
-                            {new Date(order.tanggalPesan).toLocaleDateString(
-                              "id-ID",
-                              {
-                                day: "2-digit",
-                                month: "short",
-                                year: "numeric",
-                              }
-                            )}
-                          </p>
-                        )}
-                      </td>
-                      <td className="px-4 py-3.5 font-medium text-foreground">
-                        {order.namaProduk ?? "Produk dihapus"}
-                      </td>
-                      <td className="px-4 py-3.5 text-muted-foreground">
+                        </p>
+                        <h3 className="mt-0.5 font-display text-base font-bold text-foreground">
+                          {order.namaProduk ?? "Produk dihapus"}
+                        </h3>
+                      </div>
+                      <OrderStatusBadge status={order.statusPesanan} />
+                    </div>
+                    <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-xs">
+                      <span className="text-muted-foreground">
                         {seller.display}
-                      </td>
-                      <td className="px-4 py-3.5 font-bold whitespace-nowrap text-foreground">
+                      </span>
+                      <span className="font-mono text-sm font-bold text-foreground">
                         {formatRupiah(order.totalHarga)}
-                      </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <OrderStatusBadge status={order.statusPesanan} />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      </span>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden overflow-x-auto rounded-xl border border-border bg-card shadow-xs md:block">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-border bg-secondary/40 text-xs font-bold text-muted-foreground uppercase">
+                  <tr>
+                    <th className="px-4 py-3.5">ID Pesanan</th>
+                    <th className="px-4 py-3.5">Produk</th>
+                    <th className="px-4 py-3.5">Toko Penjual</th>
+                    <th className="px-4 py-3.5">Total Harga</th>
+                    <th className="px-4 py-3.5">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {orders.map((order) => {
+                    const seller = getSellerMeta(order.penjual);
+                    return (
+                      <tr key={order.id} className="hover:bg-muted/30">
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          <strong className="font-mono font-bold text-foreground">
+                            #TMB-{order.id}
+                          </strong>
+                          {order.tanggalPesan && (
+                            <p className="text-xs text-muted-foreground">
+                              {new Date(order.tanggalPesan).toLocaleDateString(
+                                "id-ID",
+                                {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                }
+                              )}
+                            </p>
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5 font-medium text-foreground">
+                          {order.namaProduk ?? "Produk dihapus"}
+                        </td>
+                        <td className="px-4 py-3.5 text-muted-foreground">
+                          {seller.display}
+                        </td>
+                        <td className="px-4 py-3.5 font-mono font-bold whitespace-nowrap text-foreground">
+                          {formatRupiah(order.totalHarga)}
+                        </td>
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          <OrderStatusBadge status={order.statusPesanan} />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
     </div>
@@ -259,7 +295,7 @@ export default function PesananSayaPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10"
+      className="studio-shell py-8 sm:py-10"
     >
       <PageEntrance>
         <Suspense

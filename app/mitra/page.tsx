@@ -5,6 +5,7 @@ import { AlertCircle } from "lucide-react";
 import { db } from "@/drizzle";
 import { pesanan, produkKerajinan, vouchers } from "@/drizzle/schema";
 import { requireRole } from "@/lib/auth";
+import { getWalletSummaryForUser } from "@/lib/wallet";
 import { MitraWorkspace } from "@/components/mitra-workspace";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -24,34 +25,42 @@ async function MitraContent() {
   let loadError: string | null = null;
 
   try {
-    [orderRows, productRows, voucherRows] = await Promise.all([
-      db
-        .select({
-          id: pesanan.id,
-          username: pesanan.username,
-          namaProduk: produkKerajinan.namaProduk,
-          totalHarga: pesanan.totalHarga,
-          statusPesanan: pesanan.statusPesanan,
-          tanggalPesan: pesanan.tanggalPesan,
-        })
-        .from(pesanan)
-        .leftJoin(produkKerajinan, eq(pesanan.idProduk, produkKerajinan.id))
-        .where(eq(pesanan.penjual, user.username))
-        .orderBy(desc(pesanan.id)),
-      db
-        .select()
-        .from(produkKerajinan)
-        .where(eq(produkKerajinan.penjual, user.username))
-        .orderBy(desc(produkKerajinan.id)),
-      db
-        .select()
-        .from(vouchers)
-        .where(eq(vouchers.penjual, user.username))
-        .orderBy(desc(vouchers.id)),
-    ]);
+    orderRows = await db
+      .select({
+        id: pesanan.id,
+        username: pesanan.username,
+        namaProduk: produkKerajinan.namaProduk,
+        totalHarga: pesanan.totalHarga,
+        statusPesanan: pesanan.statusPesanan,
+        tanggalPesan: pesanan.tanggalPesan,
+      })
+      .from(pesanan)
+      .leftJoin(produkKerajinan, eq(pesanan.idProduk, produkKerajinan.id))
+      .where(eq(pesanan.penjual, user.username))
+      .orderBy(desc(pesanan.id));
+    productRows = await db
+      .select()
+      .from(produkKerajinan)
+      .where(eq(produkKerajinan.penjual, user.username))
+      .orderBy(desc(produkKerajinan.id));
+    voucherRows = await db
+      .select()
+      .from(vouchers)
+      .where(eq(vouchers.penjual, user.username))
+      .orderBy(desc(vouchers.id));
   } catch (err) {
     loadError =
       err instanceof Error ? err.message : "Periksa koneksi database.";
+  }
+
+  let walletAvailableBalance = 0;
+  if (!loadError) {
+    try {
+      const walletSummary = await getWalletSummaryForUser(user.username, "mitra");
+      walletAvailableBalance = walletSummary.availableBalance;
+    } catch {
+      walletAvailableBalance = 0;
+    }
   }
 
   if (loadError) {
@@ -80,6 +89,7 @@ async function MitraContent() {
       }))}
       products={productRows}
       vouchers={voucherRows}
+      walletAvailableBalance={walletAvailableBalance}
     />
   );
 }

@@ -8,7 +8,7 @@ import {
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-const PROTECTED_PREFIXES = ["/admin", "/mitra", "/pesanan-saya", "/checkout"];
+const PROTECTED_PREFIXES = ["/admin", "/mitra", "/dompet", "/pesanan-saya", "/checkout"];
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -58,7 +58,12 @@ export async function updateSession(request: NextRequest) {
   }
 
   // Enforce role gate in proxy when fallback/supabase username is available.
-  if (isAuthenticated && (pathname.startsWith("/admin") || pathname.startsWith("/mitra"))) {
+  if (
+    isAuthenticated &&
+    (pathname.startsWith("/admin") ||
+      pathname.startsWith("/mitra") ||
+      pathname.startsWith("/dompet"))
+  ) {
     let role: string | null = fallbackSession?.role ?? null;
 
     if (!role && claims) {
@@ -89,6 +94,12 @@ export async function updateSession(request: NextRequest) {
     if (pathname.startsWith("/mitra") && role && role !== "mitra") {
       const target = request.nextUrl.clone();
       target.pathname = role === "admin" ? "/admin" : "/";
+      return NextResponse.redirect(target);
+    }
+
+    if (pathname.startsWith("/dompet") && role && role !== "admin" && role !== "mitra") {
+      const target = request.nextUrl.clone();
+      target.pathname = "/";
       return NextResponse.redirect(target);
     }
   }

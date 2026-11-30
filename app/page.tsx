@@ -1,30 +1,29 @@
 import * as React from "react";
 import { Suspense } from "react";
 import Link from "next/link";
-import { asc, eq } from "drizzle-orm";
-import {
-  AlertCircle,
-  CheckCircle2,
-  MapPin,
-  Recycle,
-  XCircle,
-} from "lucide-react";
+import { asc, desc, eq } from "drizzle-orm";
+import { AlertCircle, MapPin, Recycle } from "lucide-react";
 import { db } from "@/drizzle";
-import { dataSampah } from "@/drizzle/schema";
+import { dataSampah, produkKerajinan } from "@/drizzle/schema";
 import {
-  ACADEMIC_CITATIONS,
   CO2_FACTOR_KG_PER_KG_WOOD,
-  COMPARISON_FLOW,
-  CONTRIBUTION_STEPS,
   MAIN_DROP_POINT,
   formatNumberId,
+  formatRupiah,
+  getSellerMeta,
 } from "@/lib/constants";
 import { WasteChart, type WasteChartDatum } from "@/components/waste-chart";
-import { ImpactExplorer } from "@/components/impact-explorer";
-import { FadeInSection, PageEntrance } from "@/components/motion-primitives";
+import { DropPointBinShowcase } from "@/components/drop-point-bin-showcase";
+import { WorkshopExplorer } from "@/components/workshop-explorer";
+import {
+  CurtainReveal,
+  FadeInSection,
+  PageEntrance,
+  ScrollDepthPanel,
+} from "@/components/motion-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
 
-async function HomeWasteDashboard() {
+async function HeroTelemetrySection() {
   let rows: { tanggalUpdate: string; jumlahTonase: number }[] = [];
   let loadError: string | null = null;
 
@@ -44,23 +43,28 @@ async function HomeWasteDashboard() {
         : "Gagal mengambil data limbah kayu dari database.";
   }
 
-  // Group entries of the single Drop-Point Utama UPJ by date for a clean timeline bar chart.
   const groupedByDate = new Map<string, number>();
   for (const r of rows) {
     const prev = groupedByDate.get(r.tanggalUpdate) ?? 0;
     groupedByDate.set(r.tanggalUpdate, prev + Number(r.jumlahTonase ?? 0));
   }
 
+  let runningTotal = 0;
   const chartData: WasteChartDatum[] = Array.from(groupedByDate.entries()).map(
-    ([tgl, kg]) => ({
-      tanggalLabel: new Date(`${tgl}T00:00:00`).toLocaleDateString("id-ID", {
-        day: "2-digit",
-        month: "short",
-        year: "2-digit",
-      }),
-      lokasi: MAIN_DROP_POINT,
-      totalKg: Number(kg.toFixed(1)),
-    })
+    ([tgl, kg]) => {
+      const value = Number(kg.toFixed(1));
+      runningTotal = Number((runningTotal + value).toFixed(1));
+      return {
+        tanggalLabel: new Date(`${tgl}T00:00:00`).toLocaleDateString("id-ID", {
+          day: "2-digit",
+          month: "short",
+          year: "2-digit",
+        }),
+        lokasi: MAIN_DROP_POINT,
+        totalKg: value,
+        cumulativeKg: runningTotal,
+      };
+    }
   );
 
   const totalKg = rows.reduce(
@@ -70,83 +74,88 @@ async function HomeWasteDashboard() {
   const co2Prevented = totalKg * CO2_FACTOR_KG_PER_KG_WOOD;
 
   return (
-    <section className="border-b border-border bg-background">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-16">
-        <div className="lg:col-span-6">
-          <h1 className="font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:leading-[1.08]">
-            Ubah sisa kayu bengkel kampus menjadi material kerajinan baru.
-          </h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
-            TIMBERISE memusatkan pencatatan limbah potongan kayu Universitas
-            Pembangunan Jaya di <strong>{MAIN_DROP_POINT}</strong>, lalu
-            menyalurkannya ke pengrajin mitra dan katalog upcycling.
-          </p>
+    <section className="hero-atelier-wash border-b border-border">
+      <div className="studio-shell grid gap-8 py-6 sm:gap-10 sm:py-10 lg:grid-cols-12 lg:items-stretch lg:gap-12 lg:py-14">
+        <div className="flex flex-col justify-between gap-6 lg:col-span-5">
+          <div className="space-y-5">
+            <h1 className="font-display text-[clamp(1.9rem,3.4vw,3.5rem)] font-extrabold leading-[1.06] tracking-tight text-foreground">
+              Serpihan kayu bengkel UPJ, dirangkai ulang menjadi karya pakai.
+            </h1>
 
-          <div className="mt-7 grid grid-cols-3 divide-x divide-border rounded-xl border border-border bg-card p-4 shadow-xs">
-            <div className="pr-3">
-              <p className="text-xs font-medium text-muted-foreground">
+            <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              TIMBERISE mencatat limbah potongan kayu dari studio dan bengkel
+              di{" "}
+              <strong className="text-foreground">{MAIN_DROP_POINT}</strong>,
+              lalu menyalurkannya ke pengrajin mitra untuk diolah menjadi produk
+              kerajinan kampus.
+            </p>
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link
+                href="/setor"
+                className="btn-terracotta inline-flex min-h-12 items-center justify-center rounded-xl px-6 text-sm font-bold transition-all"
+              >
+                Catat Setoran Kayu
+              </Link>
+              <Link
+                href="/marketplace"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-border bg-card px-6 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+              >
+                Lihat Hasil Karya
+              </Link>
+            </div>
+          </div>
+
+          <dl className="grid grid-cols-1 gap-4 rounded-2xl border border-border bg-card/85 p-4 min-[420px]:grid-cols-3 sm:p-5">
+            <div>
+              <dt className="text-xs font-medium text-muted-foreground">
                 Volume Terkumpul
-              </p>
-              <p className="mt-1 font-mono text-lg font-bold text-foreground sm:text-xl">
+              </dt>
+              <dd className="mt-1 font-mono text-xl font-semibold text-foreground">
                 {loadError ? "-" : `${formatNumberId(totalKg, 1)} Kg`}
-              </p>
+              </dd>
             </div>
-            <div className="px-3">
-              <p className="text-xs font-medium text-muted-foreground">
+            <div>
+              <dt className="text-xs font-medium text-muted-foreground">
                 CO₂e Dicegah
-              </p>
-              <p className="mt-1 font-mono text-lg font-bold text-eco sm:text-xl">
+              </dt>
+              <dd className="mt-1 font-mono text-xl font-semibold text-eco">
                 {loadError ? "-" : `${formatNumberId(co2Prevented, 1)} Kg`}
-              </p>
+              </dd>
             </div>
-            <div className="pl-3">
-              <p className="text-xs font-medium text-muted-foreground">
-                Titik Aktif
-              </p>
-              <p className="mt-1 font-mono text-lg font-bold text-cedar sm:text-xl">
-                1 Drop-Point
-              </p>
+            <div>
+              <dt className="text-xs font-medium text-muted-foreground">
+                Titik Pantauan
+              </dt>
+              <dd className="mt-1 font-mono text-xl font-semibold text-foreground">
+                1 Lokasi
+              </dd>
             </div>
-          </div>
-
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link
-              href="/setor"
-              className="inline-flex min-h-12 items-center justify-center rounded-lg bg-cedar px-6 text-sm font-bold text-cedar-foreground transition-opacity hover:opacity-90"
-            >
-              Setor Limbah Kayu
-            </Link>
-            <Link
-              href="/marketplace"
-              className="inline-flex min-h-12 items-center justify-center rounded-lg border border-border bg-card px-6 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
-            >
-              Jelajahi Katalog
-            </Link>
-          </div>
+          </dl>
         </div>
 
-        <div className="lg:col-span-6">
-          <div className="rounded-xl border border-border bg-card p-5 shadow-xs sm:p-6">
+        <ScrollDepthPanel className="lg:col-span-7">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6">
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
               <div>
-                <h2 className="font-display text-lg font-bold text-foreground">
-                  Volume Limbah: {MAIN_DROP_POINT}
+                <h2 className="font-display text-lg font-bold text-foreground sm:text-xl">
+                  Berapa volume limbah kayu di {MAIN_DROP_POINT}?
                 </h2>
-                <p className="text-xs text-muted-foreground">
-                  Catatan setoran pada 1 titik utama kampus UPJ (Kg) &middot;
-                  Faktor 1,65 Kg CO₂e/Kg
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Rekap setoran tercatat (Kg) dengan faktor 1,65 Kg CO₂e per Kg
+                  kayu
                 </p>
               </div>
               {!loadError && (
                 <div className="flex flex-wrap gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-xs font-semibold text-foreground">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-secondary px-2.5 py-1 text-xs font-semibold text-foreground">
                     <MapPin
-                      className="size-3.5 text-cedar"
+                      className="size-3.5 text-[var(--terracotta)]"
                       aria-hidden="true"
                     />
                     {MAIN_DROP_POINT}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-md bg-eco-soft px-2.5 py-1 font-mono text-xs font-bold text-eco">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-eco-soft px-2.5 py-1 font-mono text-xs font-semibold text-eco">
                     <Recycle className="size-3.5" aria-hidden="true" />
                     {formatNumberId(totalKg, 1)} Kg
                   </span>
@@ -157,7 +166,7 @@ async function HomeWasteDashboard() {
             {loadError ? (
               <div
                 role="alert"
-                className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
+                className="flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
               >
                 <AlertCircle
                   className="mt-0.5 size-5 shrink-0"
@@ -171,16 +180,17 @@ async function HomeWasteDashboard() {
                 </div>
               </div>
             ) : chartData.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-border bg-muted/40 px-4 py-10 text-center">
+              <div className="rounded-xl border border-dashed border-border bg-muted/40 px-4 py-10 text-center">
                 <p className="font-semibold text-foreground">
-                  Belum ada data tercatat di {MAIN_DROP_POINT}.
+                  Belum ada catatan masuk di {MAIN_DROP_POINT}.
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Grafik akan terisi otomatis setelah setoran pertama dikirim.
+                  Grafik akan muncul otomatis setelah setoran pertama
+                  dikirimkan.
                 </p>
                 <Link
                   href="/setor"
-                  className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                  className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground"
                 >
                   Catat Setoran Pertama
                 </Link>
@@ -189,7 +199,180 @@ async function HomeWasteDashboard() {
               <WasteChart data={chartData} />
             )}
           </div>
+        </ScrollDepthPanel>
+      </div>
+    </section>
+  );
+}
+
+async function FeaturedCraftShowcase() {
+  let crafts: (typeof produkKerajinan.$inferSelect)[] = [];
+  let loadError: string | null = null;
+
+  try {
+    crafts = await db
+      .select()
+      .from(produkKerajinan)
+      .orderBy(desc(produkKerajinan.id))
+      .limit(4);
+  } catch (err) {
+    loadError =
+      err instanceof Error
+        ? err.message
+        : "Gagal mengambil daftar produk kerajinan.";
+  }
+
+  return (
+    <section className="border-t border-border bg-secondary/35 py-12 sm:py-16">
+      <div className="studio-shell space-y-8">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="max-w-xl">
+            <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
+              Karya terbaru dari potongan kayu studio
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Diproduksi langsung oleh mitra bengkel lokal dan kurasi unit UPJ
+              dari stok sisa praktikum.
+            </p>
+          </div>
+          <Link
+            href="/marketplace"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+          >
+            Buka Semua Katalog
+          </Link>
         </div>
+
+        {loadError ? (
+          <div
+            role="alert"
+            className="flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-5 text-sm text-destructive"
+          >
+            <AlertCircle
+              className="mt-0.5 size-5 shrink-0"
+              aria-hidden="true"
+            />
+            <div>
+              <p className="font-semibold">Katalog kerajinan gagal dimuat</p>
+              <p className="mt-1 text-xs">{loadError}</p>
+            </div>
+          </div>
+        ) : crafts.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
+            <p className="font-display text-lg font-bold text-foreground">
+              Belum ada produk upcycling yang dipublikasikan
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Mitra atau pengelola dapat mengunggah produk baru lewat panel
+              masing-masing.
+            </p>
+          </div>
+        ) : (
+          <CurtainReveal className="grid gap-6 lg:grid-cols-12">
+            {/* Lead featured item (asymmetric anchor) */}
+            {crafts[0] && (
+              <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card lg:col-span-5">
+                <Link
+                  href={`/marketplace/${crafts[0].id}`}
+                  className="block overflow-hidden bg-muted"
+                >
+                  <img
+                    src={crafts[0].gambar}
+                    alt={crafts[0].namaProduk}
+                    width={640}
+                    height={480}
+                    fetchPriority="high"
+                    className="aspect-[4/3] max-h-[360px] w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+                  />
+                </Link>
+                <div className="flex flex-1 flex-col justify-between gap-4 p-5 sm:p-6">
+                  <div>
+                    <span className="inline-flex rounded-md bg-secondary px-2.5 py-1 text-xs font-semibold text-foreground">
+                      {getSellerMeta(crafts[0].penjual).badge}
+                    </span>
+                    <h3 className="mt-3 font-display text-xl font-bold text-foreground sm:text-2xl">
+                      <Link
+                        href={`/marketplace/${crafts[0].id}`}
+                        className="hover:underline"
+                      >
+                        {crafts[0].namaProduk}
+                      </Link>
+                    </h3>
+                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+                      {crafts[0].deskripsi}
+                    </p>
+                  </div>
+                  <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="font-mono text-xl font-semibold text-foreground">
+                      {formatRupiah(crafts[0].harga)}
+                    </p>
+                    <Link
+                      href={`/marketplace/${crafts[0].id}`}
+                      className="btn-terracotta inline-flex min-h-11 items-center justify-center rounded-xl px-5 text-sm font-bold"
+                    >
+                      Lihat Spesifikasi
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            )}
+
+            {/* Supporting craft ledger list */}
+            <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7 lg:grid-cols-1">
+              {crafts.slice(1).map((item, idx) => {
+                const meta = getSellerMeta(item.penjual);
+                return (
+                  <FadeInSection key={item.id} delay={idx * 0.05}>
+                    <article className="flex h-full flex-col gap-4 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-[var(--terracotta)]/45 sm:flex-col lg:flex-row lg:items-center">
+                      <Link
+                        href={`/marketplace/${item.id}`}
+                        className="block shrink-0 overflow-hidden rounded-xl bg-muted lg:w-44"
+                      >
+                        <img
+                          src={item.gambar}
+                          alt={item.namaProduk}
+                          width={240}
+                          height={180}
+                          loading="lazy"
+                          className="aspect-[4/3] w-full object-cover"
+                        />
+                      </Link>
+                      <div className="flex flex-1 flex-col justify-between gap-2">
+                        <div>
+                          <span className="text-xs font-semibold text-eco">
+                            {meta.badge}
+                          </span>
+                          <h3 className="mt-0.5 font-display text-lg font-bold text-foreground">
+                            <Link
+                              href={`/marketplace/${item.id}`}
+                              className="hover:underline"
+                            >
+                              {item.namaProduk}
+                            </Link>
+                          </h3>
+                          <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                            {item.deskripsi}
+                          </p>
+                        </div>
+                        <div className="flex items-center justify-between gap-3 pt-2">
+                          <span className="font-mono text-base font-semibold text-foreground">
+                            {formatRupiah(item.harga)}
+                          </span>
+                          <Link
+                            href={`/marketplace/${item.id}`}
+                            className="inline-flex min-h-11 items-center rounded-xl border border-border px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-secondary"
+                          >
+                            Buka Detail
+                          </Link>
+                        </div>
+                      </div>
+                    </article>
+                  </FadeInSection>
+                );
+              })}
+            </div>
+          </CurtainReveal>
+        )}
       </div>
     </section>
   );
@@ -197,15 +380,15 @@ async function HomeWasteDashboard() {
 
 function HeroSkeleton() {
   return (
-    <section className="border-b border-border bg-background">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12">
+    <section className="hero-atelier-wash border-b border-border">
+      <div className="studio-shell grid gap-10 py-12 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-6">
           <Skeleton className="h-14 w-5/6" />
           <Skeleton className="h-20 w-full" />
           <Skeleton className="h-20 w-full" />
         </div>
         <div className="lg:col-span-6">
-          <Skeleton className="h-[360px] w-full rounded-xl" />
+          <Skeleton className="h-[340px] w-full rounded-2xl" />
         </div>
       </div>
     </section>
@@ -217,173 +400,28 @@ export default function HomePage() {
     <main id="main-content" tabIndex={-1}>
       <PageEntrance>
         <Suspense fallback={<HeroSkeleton />}>
-          <HomeWasteDashboard />
+          <HeroTelemetrySection />
         </Suspense>
 
-        {/* Section 1: Academic Citations */}
-        <section className="border-b border-border bg-card/50 py-12 sm:py-16">
-          <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-4">
-              <p className="font-mono text-xs font-bold tracking-wider text-cedar uppercase">
-                01 / Landasan Kajian
-              </p>
-              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                Mengapa sisa potongan kayu bengkel perlu dikelola terpusat.
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                Tiga rujukan akademik yang mendasari pemilahan, pencatatan, dan
-                pengolahan ulang material kayu di kampus UPJ.
-              </p>
-            </div>
+        <DropPointBinShowcase />
 
-            <div className="divide-y divide-border lg:col-span-8">
-              {ACADEMIC_CITATIONS.map((item, index) => (
-                <FadeInSection
-                  key={item.number}
-                  delay={index * 0.05}
-                  className="flex gap-4 py-5 first:pt-0 last:pb-0 sm:gap-6"
-                >
-                  <span className="font-mono text-sm font-bold text-cedar">
-                    {item.number}
-                  </span>
-                  <div>
-                    <blockquote className="text-base font-medium leading-relaxed text-foreground">
-                      &ldquo;{item.quote}&rdquo;
-                    </blockquote>
-                    <p className="mt-1.5 text-xs font-semibold text-muted-foreground">
-                      Sumber: {item.source}
-                    </p>
-                  </div>
-                </FadeInSection>
-              ))}
-            </div>
+        <section id="siklus" className="py-12 sm:py-16">
+          <div className="studio-shell">
+            <WorkshopExplorer />
           </div>
         </section>
 
-        {/* Section 2: Interactive 6-Impact Explorer */}
-        <section id="dampak" className="py-12 sm:py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <p className="font-mono text-xs font-bold tracking-wider text-cedar uppercase">
-                  02 / Enam Dampak Penumpukan
-                </p>
-                <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                  Telusuri 6 risiko penumpukan sampah kayu
-                </h2>
+        <Suspense
+          fallback={
+            <section className="border-t border-border bg-secondary/35 py-12 sm:py-16">
+              <div className="studio-shell">
+                <Skeleton className="h-[360px] w-full rounded-2xl" />
               </div>
-              <Link
-                href="/setor"
-                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
-              >
-                Laporkan ke Drop-Point Utama
-              </Link>
-            </div>
-
-            <ImpactExplorer />
-          </div>
-        </section>
-
-        {/* Section 3: Comparison (Landfill/Burn vs Upcycle) */}
-        <section className="border-y border-border bg-secondary/45 py-12 sm:py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="mb-8 max-w-2xl">
-              <p className="font-mono text-xs font-bold tracking-wider text-cedar uppercase">
-                03 / Perbandingan Alur
-              </p>
-              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                Dibuang atau dibakar vs di-upcycle di TIMBERISE
-              </h2>
-            </div>
-
-            <div className="grid gap-6 md:grid-cols-2">
-              <FadeInSection className="rounded-xl border border-border bg-card p-6">
-                <div className="flex items-center gap-2.5 text-destructive">
-                  <XCircle className="size-5 shrink-0" aria-hidden="true" />
-                  <h3 className="font-display text-lg font-bold">
-                    {COMPARISON_FLOW.bad.title}
-                  </h3>
-                </div>
-                <ul className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
-                  {COMPARISON_FLOW.bad.points.map((point) => (
-                    <li key={point} className="flex items-start gap-2.5">
-                      <span
-                        className="mt-2 size-1.5 shrink-0 rounded-full bg-destructive"
-                        aria-hidden="true"
-                      />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </FadeInSection>
-
-              <FadeInSection
-                delay={0.06}
-                className="rounded-xl border border-eco/35 bg-eco-soft/65 p-6"
-              >
-                <div className="flex items-center gap-2.5 text-eco">
-                  <CheckCircle2 className="size-5 shrink-0" aria-hidden="true" />
-                  <h3 className="font-display text-lg font-bold text-foreground">
-                    {COMPARISON_FLOW.good.title}
-                  </h3>
-                </div>
-                <ul className="mt-4 space-y-3 text-sm leading-relaxed text-foreground/90">
-                  {COMPARISON_FLOW.good.points.map((point) => (
-                    <li key={point} className="flex items-start gap-2.5">
-                      <span
-                        className="mt-2 size-1.5 shrink-0 rounded-full bg-eco"
-                        aria-hidden="true"
-                      />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </FadeInSection>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 4: 3-Step Campus Contribution Ledger */}
-        <section className="py-12 sm:py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <p className="font-mono text-xs font-bold tracking-wider text-cedar uppercase">
-                  04 / Alur Kontribusi
-                </p>
-                <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                  Tiga langkah menyalurkan sisa kayu bengkel UPJ
-                </h2>
-              </div>
-              <Link
-                href="/setor"
-                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-              >
-                Mulai Setor Kayu
-              </Link>
-            </div>
-
-            <div className="grid gap-6 md:grid-cols-3">
-              {CONTRIBUTION_STEPS.map((item, idx) => (
-                <FadeInSection
-                  key={item.step}
-                  delay={idx * 0.05}
-                  className="rounded-xl border border-border bg-card p-5 shadow-xs"
-                >
-                  <p className="font-mono text-xs font-bold text-cedar uppercase">
-                    {item.step}
-                  </p>
-                  <h3 className="mt-2 font-display text-lg font-bold text-foreground">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {item.description}
-                  </p>
-                </FadeInSection>
-              ))}
-            </div>
-          </div>
-        </section>
+            </section>
+          }
+        >
+          <FeaturedCraftShowcase />
+        </Suspense>
       </PageEntrance>
     </main>
   );

@@ -79,9 +79,9 @@ async function ProductDetailContent({ id }: { id: number }) {
   const meta = getSellerMeta(produk.penjual);
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5 shadow-xs sm:p-8">
+    <div className="rounded-2xl border border-border bg-card p-5 sm:p-8">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-        <div className="overflow-hidden rounded-xl border border-border bg-muted lg:col-span-5">
+        <div className="overflow-hidden rounded-2xl border border-border bg-muted lg:col-span-6">
           <img
             src={produk.gambar}
             alt={produk.namaProduk}
@@ -92,22 +92,22 @@ async function ProductDetailContent({ id }: { id: number }) {
           />
         </div>
 
-        <div className="space-y-4 lg:col-span-7">
+        <div className="space-y-4 lg:col-span-6">
           <span
             className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold ${
               meta.type === "admin"
-                ? "bg-primary/10 text-primary"
+                ? "bg-secondary text-foreground"
                 : "bg-eco-soft text-eco"
             }`}
           >
             {meta.badge}
           </span>
 
-          <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
             {produk.namaProduk}
           </h1>
 
-          <p className="text-3xl font-extrabold text-primary">
+          <p className="font-mono text-2xl font-semibold text-[var(--terracotta)] sm:text-3xl">
             {formatRupiah(produk.harga)}
           </p>
 
@@ -115,7 +115,7 @@ async function ProductDetailContent({ id }: { id: number }) {
             {produk.deskripsi}
           </p>
 
-          <div className="border-t border-border pt-4">
+          <div className="border-t border-border pt-5">
             <ProductDetailActions
               produkId={produk.id}
               namaProduk={produk.namaProduk}
@@ -146,7 +146,7 @@ export default function ProductDetailPage({
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10"
+      className="studio-shell py-8 sm:py-10"
     >
       <PageEntrance>
         <div className="mb-6">

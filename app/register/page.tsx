@@ -4,10 +4,11 @@ import * as React from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { registerAction, type AuthFormState } from "@/app/actions/auth";
-import { BrandMark } from "@/components/brand-mark";
+import { BrandMark, BrandWordmark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { StudioSelect } from "@/components/ui/studio-select";
 import { PageEntrance } from "@/components/motion-primitives";
 
 export default function RegisterPage() {
@@ -21,15 +22,25 @@ export default function RegisterPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="flex min-h-[calc(100vh-140px)] items-center justify-center px-4 py-10"
+      className="hero-atelier-wash flex min-h-[calc(100vh-140px)] items-center pt-6 pb-24 md:py-10"
     >
-      <PageEntrance className="flex w-full justify-center">
-        <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-xs sm:p-8">
+      <PageEntrance className="studio-shell grid items-center gap-10 lg:grid-cols-12">
+        <div className="hidden space-y-4 lg:col-span-5 lg:block">
+          <p className="font-display text-3xl font-extrabold leading-tight tracking-tight text-foreground">
+            Bergabung sebagai penyetor atau mitra bengkel
+          </p>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Akun mahasiswa menyimpan poin kontribusi dari setiap kilogram sisa
+            kayu dan riwayat transaksi katalog. Akun mitra membuka manajemen
+            produk upcycling dan kode voucher toko.
+          </p>
+        </div>
+
+        <div className="flex justify-center lg:col-span-7">
+          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 sm:p-8">
           <div className="mb-6 flex items-center gap-2.5">
-            <BrandMark className="size-6 text-cedar" />
-            <span className="font-display text-base font-bold text-foreground">
-              TIMBERISE
-            </span>
+            <BrandMark className="size-8 shrink-0" />
+            <BrandWordmark className="text-lg" />
           </div>
 
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
@@ -94,15 +105,15 @@ export default function RegisterPage() {
 
             <div className="space-y-1.5">
               <Label htmlFor="role">Peran Akun</Label>
-              <select
+              <StudioSelect
                 id="role"
                 name="role"
                 defaultValue="user"
-                className="flex min-h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground"
-              >
-                <option value="user">Mahasiswa (Penyetor &amp; Pembeli)</option>
-                <option value="mitra">Mitra Pengrajin (Penjual)</option>
-              </select>
+                options={[
+                  { value: "user", label: "Mahasiswa (Penyetor & Pembeli)" },
+                  { value: "mitra", label: "Mitra Pengrajin (Penjual)" },
+                ]}
+              />
             </div>
 
             <div className="space-y-1.5">
@@ -139,7 +150,7 @@ export default function RegisterPage() {
             <Button
               type="submit"
               disabled={pending}
-              className="min-h-11 w-full rounded-lg bg-cedar text-sm font-bold text-cedar-foreground hover:opacity-90"
+              className="btn-terracotta min-h-11 w-full rounded-xl text-sm font-bold transition-all"
             >
               {pending ? "Mendaftarkan akun..." : "Buat Akun"}
             </Button>
@@ -153,6 +164,7 @@ export default function RegisterPage() {
             >
               Masuk di sini
             </Link>
+          </div>
           </div>
         </div>
       </PageEntrance>

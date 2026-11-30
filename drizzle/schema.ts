@@ -70,6 +70,20 @@ export const vouchers = pgTable("vouchers", {
   penjual: varchar("penjual", { length: 50 }).notNull(),
 });
 
+export const penarikanDana = pgTable("penarikan_dana", {
+  id: serial("id").primaryKey(),
+  username: varchar("username", { length: 50 }).notNull(),
+  role: varchar("role", { length: 20 }).notNull(),
+  channel: varchar("channel", { length: 40 }).notNull(),
+  accountNumber: varchar("account_number", { length: 60 }).notNull(),
+  accountHolder: varchar("account_holder", { length: 100 }).notNull(),
+  amount: integer("amount").notNull(),
+  status: varchar("status", { length: 30 }).notNull().default("Berhasil Dicairkan"),
+  referenceCode: varchar("reference_code", { length: 40 }).notNull(),
+  notes: text("notes"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 export type UserRole = "admin" | "mitra" | "user";
 export type OrderStatus =
   | "Menunggu Pembayaran"
@@ -84,3 +98,5 @@ export type ProdukKerajinan = InferSelectModel<typeof produkKerajinan>;
 export type UserRecord = InferSelectModel<typeof users>;
 export type NewUserRecord = InferInsertModel<typeof users>;
 export type Voucher = InferSelectModel<typeof vouchers>;
+export type PenarikanDana = InferSelectModel<typeof penarikanDana>;
+export type NewPenarikanDana = InferInsertModel<typeof penarikanDana>;

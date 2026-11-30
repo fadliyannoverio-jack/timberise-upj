@@ -6,12 +6,13 @@ import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
 import {
   AlertCircle,
+  Award,
   CheckCircle2,
+  ChevronDown,
   Leaf,
   MapPin,
   PackageOpen,
   Scale,
-  Sparkles,
   Upload,
   X,
 } from "lucide-react";
@@ -26,6 +27,10 @@ import {
   getEcoLevel,
 } from "@/lib/constants";
 import { AnimatedNumber } from "@/components/motion-primitives";
+import {
+  WoodenDropPointStage,
+  type DropTriggerEvent,
+} from "@/components/drop-point-bin-showcase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,6 +53,17 @@ export function SetorWorkbench({
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
   const [state, setState] = React.useState<SetorActionResult>({});
   const [pending, setPending] = React.useState(false);
+  const [guideOpen, setGuideOpen] = React.useState(false);
+  const dropSeqRef = React.useRef(0);
+  const [binSignal, setBinSignal] = React.useState<DropTriggerEvent | null>(null);
+
+  const fireBinDrop = React.useCallback((weightKg: number) => {
+    dropSeqRef.current += 1;
+    setBinSignal({
+      key: dropSeqRef.current,
+      weightKg,
+    });
+  }, []);
 
   React.useEffect(() => {
     return () => {
@@ -64,6 +80,7 @@ export function SetorWorkbench({
     setState(res);
 
     if (res.success) {
+      fireBinDrop(res.beratKg ?? (Number.parseFloat(beratInput) || 1));
       toast.success(
         `Setoran ${res.beratKg} Kg di ${res.lokasi} berhasil dicatat (+${res.poinDidapat?.toLocaleString("id-ID")} poin).`
       );
@@ -95,6 +112,13 @@ export function SetorWorkbench({
       setFileName("");
       return;
     }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Ukuran gambar maksimal 5 MB.");
+      setPreviewUrl(null);
+      setFileName("");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
     setPreviewUrl(URL.createObjectURL(file));
     setFileName(file.name);
   }
@@ -108,18 +132,23 @@ export function SetorWorkbench({
 
   return (
     <div className="grid gap-8 lg:grid-cols-12">
-      {/* Left: Submission Form */}
-      <section className="rounded-xl border border-border bg-card p-6 shadow-xs sm:p-8 lg:col-span-7">
-        <p className="font-mono text-xs font-bold tracking-wider text-cedar uppercase">
-          {MAIN_DROP_POINT}
-        </p>
-        <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-          Formulir Setor Limbah Kayu
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Catat sisa potongan kayu yang Anda antarkan ke{" "}
-          <strong>{MAIN_DROP_POINT}</strong> agar masuk ke grafik pantauan
-          kampus dan menambah poin kontribusi.
+      <section className="rounded-2xl border border-border bg-card p-6 sm:p-8 lg:col-span-7">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+            Formulir Setor Limbah Kayu
+          </h1>
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-secondary px-3 py-1 text-xs font-semibold text-foreground">
+            <MapPin
+              className="size-3.5 text-[var(--terracotta)]"
+              aria-hidden="true"
+            />
+            {MAIN_DROP_POINT}
+          </span>
+        </div>
+
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          Catat berat potongan kayu yang Anda antar ke {MAIN_DROP_POINT} agar
+          terhitung di grafik utama dan menambah saldo poin kontribusi.
         </p>
 
         <AnimatePresence mode="wait">
@@ -130,7 +159,7 @@ export function SetorWorkbench({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               role="alert"
-              className="mt-4 flex items-start gap-2.5 rounded-lg border border-destructive/40 bg-destructive/10 p-3.5 text-sm text-destructive"
+              className="mt-4 flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive/10 p-3.5 text-sm text-destructive"
             >
               <AlertCircle
                 className="mt-0.5 size-4 shrink-0"
@@ -164,16 +193,16 @@ export function SetorWorkbench({
                       +{state.poinDidapat?.toLocaleString("id-ID")} poin
                     </strong>{" "}
                     &middot; CO₂e dicegah:{" "}
-                    <strong className="font-mono">
+                    <strong className="font-mono text-foreground">
                       {state.co2Prevented} Kg
                     </strong>
                   </p>
                   <div className="flex flex-wrap gap-4 pt-2">
                     <Link
                       href="/"
-                      className="text-xs font-semibold text-primary underline underline-offset-4"
+                      className="text-xs font-semibold text-foreground underline underline-offset-4"
                     >
-                      Lihat Grafik Dashboard
+                      Lihat Grafik Beranda
                     </Link>
                     {username && (
                       <Link
@@ -191,22 +220,12 @@ export function SetorWorkbench({
         </AnimatePresence>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-          <div className="space-y-1.5">
-            <Label htmlFor="kecamatan">Lokasi Drop-Point</Label>
-            <input type="hidden" name="kecamatan" value={MAIN_DROP_POINT} />
-            <div
-              id="kecamatan"
-              className="flex min-h-11 items-center gap-2.5 rounded-lg border border-border bg-secondary/50 px-3.5 text-sm font-semibold text-foreground"
-            >
-              <MapPin className="size-4 text-cedar" aria-hidden="true" />
-              <span>{MAIN_DROP_POINT}</span>
-            </div>
-          </div>
+          <input type="hidden" name="kecamatan" value={MAIN_DROP_POINT} />
 
           <div className="space-y-2">
             <Label htmlFor="jumlah_tonase">Estimasi Berat Kayu (Kg)</Label>
             <div
-              className="flex flex-wrap gap-2"
+              className="grid grid-cols-3 gap-2 min-[460px]:flex min-[460px]:flex-wrap"
               role="group"
               aria-label="Pilih preset berat cepat"
             >
@@ -216,9 +235,12 @@ export function SetorWorkbench({
                   <button
                     key={preset}
                     type="button"
-                    onClick={() => setBeratInput(String(preset))}
+                    onClick={() => {
+                      setBeratInput(String(preset));
+                      fireBinDrop(preset);
+                    }}
                     aria-pressed={active}
-                    className={`relative min-h-11 rounded-lg border px-3.5 font-mono text-sm font-semibold transition-colors ${
+                    className={`relative min-h-11 rounded-xl border px-3.5 font-mono text-sm font-semibold transition-colors ${
                       active
                         ? "border-primary text-primary-foreground"
                         : "border-border bg-secondary/50 text-foreground hover:bg-secondary"
@@ -232,7 +254,7 @@ export function SetorWorkbench({
                           stiffness: 420,
                           damping: 32,
                         }}
-                        className="absolute inset-0 rounded-md bg-primary"
+                        className="absolute inset-0 rounded-lg bg-primary"
                       />
                     )}
                     <span className="relative z-10">{preset} Kg</span>
@@ -250,13 +272,13 @@ export function SetorWorkbench({
               onChange={(e) => setBeratInput(e.target.value)}
               placeholder="Contoh: 2.5"
               required
-              className="min-h-11 font-mono"
+              className="min-h-11 rounded-xl font-mono"
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="foto_limbah">Foto Bukti Limbah Kayu</Label>
-            <div className="rounded-xl border border-dashed border-input bg-muted/35 p-4">
+            <div className="rounded-2xl border border-dashed border-input bg-muted/35 p-4">
               <input
                 ref={fileInputRef}
                 id="foto_limbah"
@@ -275,7 +297,7 @@ export function SetorWorkbench({
                     alt="Pratinjau foto limbah kayu"
                     width={112}
                     height={84}
-                    className="h-21 w-28 rounded-lg border border-border object-cover"
+                    className="h-21 w-28 rounded-xl border border-border object-cover"
                   />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-foreground">
@@ -290,7 +312,7 @@ export function SetorWorkbench({
                       type="button"
                       variant="outline"
                       onClick={() => fileInputRef.current?.click()}
-                      className="min-h-11"
+                      className="min-h-11 rounded-xl"
                     >
                       Ganti
                     </Button>
@@ -311,7 +333,7 @@ export function SetorWorkbench({
                   htmlFor="foto_limbah"
                   className="flex min-h-28 flex-col items-center justify-center gap-2 text-center"
                 >
-                  <div className="flex size-10 items-center justify-center rounded-full bg-cedar-soft text-cedar">
+                  <div className="flex size-10 items-center justify-center rounded-full bg-secondary text-[var(--terracotta)]">
                     <Upload className="size-5" aria-hidden="true" />
                   </div>
                   <span className="text-sm font-semibold text-foreground">
@@ -325,70 +347,96 @@ export function SetorWorkbench({
             </div>
           </div>
 
+          {/* Compact live feedback strip for mobile before the submit CTA */}
+          <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-border bg-secondary/45 p-3 lg:hidden">
+            <div>
+              <p className="text-[11px] font-medium text-muted-foreground">
+                Estimasi Poin
+              </p>
+              <p className="text-sm font-bold text-[var(--terracotta)]">
+                <AnimatedNumber value={estimatedPoints} suffix=" Poin" />
+              </p>
+            </div>
+            <div>
+              <p className="text-[11px] font-medium text-muted-foreground">
+                CO₂e Dicegah
+              </p>
+              <p className="text-sm font-bold text-eco">
+                <AnimatedNumber value={estimatedCo2} decimals={2} suffix=" Kg" />
+              </p>
+            </div>
+          </div>
+
           <Button
             type="submit"
             disabled={pending}
-            className="min-h-12 w-full rounded-lg bg-cedar text-sm font-bold text-cedar-foreground hover:opacity-90"
+            className="btn-terracotta min-h-12 w-full rounded-xl text-sm font-bold transition-all"
           >
             {pending ? "Mengunggah & Mencatat..." : "Kirim Laporan Limbah"}
           </Button>
         </form>
       </section>
 
-      {/* Right: Real-Time Calculator + Gamification + Sorting Guide */}
-      <aside className="space-y-6 lg:col-span-5">
-        <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <div className="flex items-center gap-2 text-cedar">
-            <Scale className="size-4" aria-hidden="true" />
-            <h2 className="font-display text-base font-bold text-foreground">
-              Kalkulator Dampak Real-Time
+      <aside className="space-y-5 lg:col-span-5">
+        <WoodenDropPointStage
+          compact
+          externalSignal={binSignal}
+          onTriggerClick={() => fireBinDrop(numericBerat > 0 ? numericBerat : 1)}
+          ariaLabel="Pratinjau tong Drop-Point TIMBERISE, klik untuk simulasi masukkan potongan kayu"
+          hintText="Pilih preset berat di sebelah kiri atau klik tong untuk pratinjau setoran."
+        />
+
+        <div className="rounded-2xl border border-border bg-card p-6">
+          <div className="flex items-center gap-2">
+            <Scale className="size-4 text-[var(--terracotta)]" aria-hidden="true" />
+            <h2 className="font-display text-lg font-bold text-foreground">
+              Kalkulasi Dampak Setoran
             </h2>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            Simulasi kontribusi otomatis untuk berat{" "}
-            <strong className="font-mono">
+            Estimasi untuk berat{" "}
+            <strong className="font-mono text-foreground">
               {numericBerat.toLocaleString("id-ID")} Kg
             </strong>
-            .
           </p>
 
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
-            <div className="rounded-lg border border-border bg-secondary/45 p-3.5">
-              <p className="text-xs font-medium text-muted-foreground">
+          <dl className="mt-4 divide-y divide-border rounded-xl border border-border bg-secondary/35 px-4">
+            <div className="flex items-center justify-between py-3">
+              <dt className="text-xs font-medium text-muted-foreground">
                 Poin Kontribusi (1 Kg = 1.000)
-              </p>
-              <p className="mt-1 text-xl font-bold text-cedar">
+              </dt>
+              <dd className="text-base font-bold text-[var(--terracotta)]">
                 <AnimatedNumber value={estimatedPoints} suffix=" Poin" />
-              </p>
+              </dd>
             </div>
-            <div className="rounded-lg border border-border bg-secondary/45 p-3.5">
-              <p className="text-xs font-medium text-muted-foreground">
+            <div className="flex items-center justify-between py-3">
+              <dt className="text-xs font-medium text-muted-foreground">
                 Emisi CO₂e Dicegah (1,65x)
-              </p>
-              <p className="mt-1 text-xl font-bold text-eco">
+              </dt>
+              <dd className="text-base font-bold text-eco">
                 <AnimatedNumber
                   value={estimatedCo2}
                   decimals={2}
-                  suffix=" Kg CO₂e"
+                  suffix=" Kg"
                 />
-              </p>
+              </dd>
             </div>
-            <div className="rounded-lg border border-border bg-secondary/45 p-3.5">
-              <p className="text-xs font-medium text-muted-foreground">
-                Estimasi Produk Upcycling (~0,4 Kg/unit)
-              </p>
-              <p className="mt-1 text-xl font-bold text-foreground">
-                <AnimatedNumber value={estimatedCrafts} suffix=" Kerajinan" />
-              </p>
+            <div className="flex items-center justify-between py-3">
+              <dt className="text-xs font-medium text-muted-foreground">
+                Estimasi Karya (~0,4 Kg/unit)
+              </dt>
+              <dd className="text-base font-bold text-foreground">
+                <AnimatedNumber value={estimatedCrafts} suffix=" Unit" />
+              </dd>
             </div>
-          </div>
+          </dl>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
+        <div className="rounded-2xl border border-border bg-card p-6">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Sparkles className="size-4 text-cedar" aria-hidden="true" />
-              <h2 className="font-display text-base font-bold text-foreground">
+              <Award className="size-4 text-eco" aria-hidden="true" />
+              <h2 className="font-display text-lg font-bold text-foreground">
                 Level Kontributor
               </h2>
             </div>
@@ -400,8 +448,8 @@ export function SetorWorkbench({
           <p className="mt-2 text-xs text-muted-foreground">
             {username ? (
               <>
-                Saldo akun <strong>{username}</strong>:{" "}
-                <strong className="font-mono">
+                Saldo akun <strong className="text-foreground">{username}</strong>:{" "}
+                <strong className="font-mono text-foreground">
                   {currentPoints.toLocaleString("id-ID")} poin
                 </strong>{" "}
                 (
@@ -413,7 +461,7 @@ export function SetorWorkbench({
             ) : (
               <>
                 Masuk ke akun Anda agar saldo poin tersimpan di profil. Setoran
-                tamu dicatat sebagai <strong>anonim</strong>.
+                tamu dicatat sebagai <strong className="text-foreground">anonim</strong>.
               </>
             )}
           </p>
@@ -429,43 +477,72 @@ export function SetorWorkbench({
             />
             {numericBerat > 0 && (
               <p className="font-mono text-xs text-eco">
-                Setelah setor ini: {projectedPoints.toLocaleString("id-ID")}{" "}
-                poin ({levelProjected.name})
+                Setelah setor: {projectedPoints.toLocaleString("id-ID")} poin (
+                {levelProjected.name})
               </p>
             )}
           </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
-          <div className="flex items-center gap-2">
-            <PackageOpen className="size-4 text-primary" aria-hidden="true" />
-            <h2 className="font-display text-base font-bold text-foreground">
-              Panduan Pilah Jenis Kayu
-            </h2>
-          </div>
-
-          <div className="mt-4 space-y-4 text-xs leading-relaxed">
-            <div>
-              <p className="flex items-center gap-1.5 font-bold text-eco">
-                <Leaf className="size-3.5" aria-hidden="true" />
-                Diterima di {MAIN_DROP_POINT}
-              </p>
-              <ul className="mt-1.5 list-disc space-y-1 pl-4 text-muted-foreground">
-                {WOOD_SORTING_GUIDE.accepted.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
+        {/* Collapsible Sorting Guide using AnimatePresence height auto */}
+        <div className="rounded-2xl border border-border bg-card">
+          <button
+            type="button"
+            aria-expanded={guideOpen}
+            onClick={() => setGuideOpen((prev) => !prev)}
+            className="flex min-h-14 w-full items-center justify-between gap-3 px-6 py-4 text-left"
+          >
+            <div className="flex items-center gap-2.5">
+              <PackageOpen className="size-4 text-foreground" aria-hidden="true" />
+              <span className="font-display text-base font-bold text-foreground">
+                Panduan Pilah Jenis Kayu
+              </span>
             </div>
+            <ChevronDown
+              className={`size-4 text-muted-foreground transition-transform duration-200 ${
+                guideOpen ? "rotate-180" : ""
+              }`}
+              aria-hidden="true"
+            />
+          </button>
 
-            <div>
-              <p className="font-bold text-destructive">Ditolak / Tidak Layak</p>
-              <ul className="mt-1.5 list-disc space-y-1 pl-4 text-muted-foreground">
-                {WOOD_SORTING_GUIDE.rejected.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <AnimatePresence initial={false}>
+            {guideOpen && (
+              <motion.div
+                key="sorting-guide-body"
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                style={{ overflow: "hidden" }}
+              >
+                <div className="space-y-4 border-t border-border px-6 py-4 text-xs leading-relaxed">
+                  <div>
+                    <p className="flex items-center gap-1.5 font-bold text-eco">
+                      <Leaf className="size-3.5" aria-hidden="true" />
+                      Diterima di {MAIN_DROP_POINT}
+                    </p>
+                    <ul className="mt-1.5 list-disc space-y-1 pl-4 text-muted-foreground">
+                      {WOOD_SORTING_GUIDE.accepted.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <p className="font-bold text-destructive">
+                      Ditolak / Tidak Layak
+                    </p>
+                    <ul className="mt-1.5 list-disc space-y-1 pl-4 text-muted-foreground">
+                      {WOOD_SORTING_GUIDE.rejected.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </aside>
     </div>

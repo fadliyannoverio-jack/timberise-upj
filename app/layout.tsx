@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import {
-  Bricolage_Grotesque,
-  DM_Sans,
-  JetBrains_Mono,
+  Fraunces,
+  IBM_Plex_Mono,
+  Plus_Jakarta_Sans,
 } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -10,28 +10,28 @@ import { Toaster } from "@/components/ui/sonner";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
   weight: ["500", "600", "700", "800"],
 });
 
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
+const ibmPlexMono = IBM_Plex_Mono({
+  variable: "--font-ibm-mono",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["500", "600"],
 });
 
 export const metadata: Metadata = {
   title: "TIMBERISE | Studio Daur Ulang Kayu & Marketplace UPJ",
   description:
-    "Platform pemantauan Drop-Point Utama UPJ, edukasi dampak limbah kayu, serta marketplace kerajinan upcycling Universitas Pembangunan Jaya.",
+    "Pencatatan limbah kayu Drop-Point Utama UPJ, siklus pengolahan material bersama mitra bengkel, dan katalog kerajinan upcycling.",
 };
 
 export default function RootLayout({
@@ -43,7 +43,7 @@ export default function RootLayout({
     <html
       lang="id"
       suppressHydrationWarning
-      className={`${bricolage.variable} ${dmSans.variable} ${jetbrainsMono.variable} h-full`}
+      className={`${fraunces.variable} ${plusJakarta.variable} ${ibmPlexMono.variable} h-full`}
     >
       <body className="flex min-h-full flex-col font-sans">
         <ThemeProvider>

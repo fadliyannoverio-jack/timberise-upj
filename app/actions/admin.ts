@@ -20,7 +20,7 @@ export interface AdminActionFeedback {
   message: string;
 }
 
-// ---------- DATA SAMPAH ----------
+// Data volume limbah kayu
 export async function createSampahAdminAction(
   formData: FormData
 ): Promise<AdminActionFeedback> {
@@ -98,7 +98,7 @@ export async function deleteSampahAdminAction(
   return { ok: true, message: "Data limbah berhasil dihapus." };
 }
 
-// ---------- PESANAN ----------
+// Pembaruan status pesanan
 export async function updateOrderStatusAdminAction(
   orderId: number,
   statusPesanan: string
@@ -128,7 +128,7 @@ export async function updateOrderStatusAdminAction(
   };
 }
 
-// ---------- PRODUK KERAJINAN ----------
+// Pengelolaan produk kerajinan
 export async function createProductAdminAction(
   formData: FormData
 ): Promise<AdminActionFeedback> {
@@ -244,7 +244,7 @@ export async function deleteProductAdminAction(
   return { ok: true, message: "Produk berhasil dihapus." };
 }
 
-// ---------- USERS ----------
+// Pengelolaan akun pengguna
 export async function createUserAdminAction(
   formData: FormData
 ): Promise<AdminActionFeedback> {
@@ -349,7 +349,7 @@ export async function deleteUserAdminAction(
   return { ok: true, message: "Akun pengguna berhasil dihapus." };
 }
 
-// ---------- VOUCHERS ----------
+// Voucher diskon global admin
 export async function createVoucherAdminAction(
   formData: FormData
 ): Promise<AdminActionFeedback> {

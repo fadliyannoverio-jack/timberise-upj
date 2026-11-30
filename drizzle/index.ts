@@ -6,6 +6,7 @@ const connectionString = process.env.DATABASE_URL;
 
 const globalForPostgres = globalThis as unknown as {
   postgresClient?: ReturnType<typeof postgres>;
+  drizzleDb?: ReturnType<typeof drizzle<typeof schema>>;
 };
 
 function getClient() {
@@ -20,15 +21,25 @@ function getClient() {
     globalForPostgres.postgresClient = postgres(connectionString, {
       prepare: false,
       max: 5,
+      idle_timeout: 20,
+      max_lifetime: 60 * 30,
+      connect_timeout: 15,
     });
   }
 
   return globalForPostgres.postgresClient;
 }
 
+function getDb() {
+  if (!globalForPostgres.drizzleDb) {
+    globalForPostgres.drizzleDb = drizzle(getClient(), { schema });
+  }
+  return globalForPostgres.drizzleDb;
+}
+
 export const db = new Proxy({} as ReturnType<typeof drizzle<typeof schema>>, {
   get(_target, prop) {
-    const instance = drizzle(getClient(), { schema });
+    const instance = getDb();
     const value = instance[prop as keyof typeof instance];
     return typeof value === "function" ? value.bind(instance) : value;
   },

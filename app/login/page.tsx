@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import { loginAction, type AuthFormState } from "@/app/actions/auth";
-import { BrandMark } from "@/components/brand-mark";
+import { BrandMark, BrandWordmark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,10 +24,8 @@ function LoginFormInner() {
   return (
     <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-xs sm:p-8">
       <div className="mb-6 flex items-center gap-2.5">
-        <BrandMark className="size-6 text-cedar" />
-        <span className="font-display text-base font-bold text-foreground">
-          TIMBERISE
-        </span>
+        <BrandMark className="size-8 shrink-0" />
+        <BrandWordmark className="text-lg" />
       </div>
 
       <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
@@ -96,7 +94,7 @@ function LoginFormInner() {
         <Button
           type="submit"
           disabled={pending}
-          className="min-h-11 w-full rounded-lg bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+          className="btn-terracotta min-h-11 w-full rounded-xl text-sm font-bold transition-all"
         >
           {pending ? "Memeriksa akun..." : "Masuk Sekarang"}
         </Button>
@@ -120,16 +118,34 @@ export default function LoginPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="flex min-h-[calc(100vh-140px)] items-center justify-center px-4 py-10"
+      className="hero-atelier-wash flex min-h-[calc(100vh-140px)] items-center pt-6 pb-24 md:py-10"
     >
-      <PageEntrance className="flex w-full justify-center">
-        <Suspense
-          fallback={
-            <div className="h-[420px] w-full max-w-md animate-pulse rounded-xl border border-border bg-card" />
-          }
-        >
-          <LoginFormInner />
-        </Suspense>
+      <PageEntrance className="studio-shell grid items-center gap-10 lg:grid-cols-12">
+        <div className="hidden space-y-4 lg:col-span-5 lg:block">
+          <p className="font-display text-3xl font-extrabold leading-tight tracking-tight text-foreground">
+            Ruang masuk Studio Kayu UPJ
+          </p>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Kelola setoran potongan kayu di Drop-Point Utama UPJ, pantau
+            status pesanan marketplace, atau akses panel mitra pengrajin dan
+            pengelola sistem.
+          </p>
+          <div className="rounded-2xl border border-border bg-card p-4 text-xs leading-relaxed text-muted-foreground">
+            <strong className="text-foreground">Akses berbasis peran:</strong>{" "}
+            pengguna mahasiswa diarahkan ke beranda/pesanan, mitra ke panel
+            toko, dan admin ke dashboard pengelola.
+          </div>
+        </div>
+
+        <div className="flex justify-center lg:col-span-7">
+          <Suspense
+            fallback={
+              <div className="h-[420px] w-full max-w-md animate-pulse rounded-2xl border border-border bg-card" />
+            }
+          >
+            <LoginFormInner />
+          </Suspense>
+        </div>
       </PageEntrance>
     </main>
   );

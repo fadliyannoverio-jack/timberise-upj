@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
 import { addToCartAction } from "@/app/actions/cart";
+import { TactileButton } from "@/components/motion-primitives";
 import { Button } from "@/components/ui/button";
 
 export function ProductDetailActions({
@@ -49,7 +50,7 @@ export function ProductDetailActions({
     <div className="space-y-4">
       <div className="flex items-center gap-3">
         <span className="text-sm font-semibold text-foreground">Jumlah:</span>
-        <div className="inline-flex items-center rounded-lg border border-border bg-background">
+        <div className="inline-flex items-center rounded-xl border border-border bg-background">
           <Button
             type="button"
             variant="ghost"
@@ -61,7 +62,7 @@ export function ProductDetailActions({
             <Minus className="size-4" aria-hidden="true" />
           </Button>
           <span
-            className="min-w-10 text-center text-sm font-bold"
+            className="min-w-10 text-center font-mono text-sm font-bold"
             aria-live="polite"
           >
             {qty}
@@ -81,21 +82,19 @@ export function ProductDetailActions({
 
       {isLoggedIn ? (
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Button
-            type="button"
-            variant="outline"
+          <TactileButton
             disabled={loading}
             onClick={handleAddToCart}
-            className="min-h-11 flex-1 gap-2 rounded-lg text-sm font-semibold"
+            className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:bg-secondary disabled:opacity-60"
           >
             <ShoppingBag className="size-4" aria-hidden="true" />
             <span>
               {loading ? "Menambahkan..." : "Tambah ke Keranjang"}
             </span>
-          </Button>
+          </TactileButton>
           <Link
             href={`/checkout?id=${produkId}`}
-            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-cedar px-5 text-sm font-bold text-cedar-foreground transition-opacity hover:opacity-90"
+            className="btn-terracotta inline-flex min-h-11 flex-1 items-center justify-center rounded-xl px-5 text-sm font-bold transition-all"
           >
             Lanjut ke Checkout
           </Link>
@@ -104,7 +103,7 @@ export function ProductDetailActions({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <Link
             href={`/login?next=/marketplace/${produkId}`}
-            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            className="btn-terracotta inline-flex min-h-11 items-center justify-center rounded-xl px-6 text-sm font-bold transition-all"
           >
             Masuk untuk Membeli
           </Link>

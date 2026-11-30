@@ -108,7 +108,7 @@ export default function CheckoutPage({
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10"
+      className="studio-shell py-8 sm:py-10"
     >
       <PageEntrance>
         <div className="mb-6">

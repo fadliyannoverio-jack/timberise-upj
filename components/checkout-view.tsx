@@ -405,13 +405,13 @@ export function CheckoutView({
               type="button"
               disabled={submitting}
               onClick={handleConfirmOrder}
-              className="min-h-11 w-full rounded-lg bg-cedar text-sm font-bold text-cedar-foreground hover:opacity-90"
+              className="btn-terracotta min-h-11 w-full rounded-xl text-sm font-bold transition-all"
             >
               {submitting ? "Membuat pesanan..." : "Buat Pesanan Sekarang"}
             </Button>
             <Link
               href="/marketplace"
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-border bg-card text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border bg-card text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
             >
               Kembali ke Marketplace
             </Link>

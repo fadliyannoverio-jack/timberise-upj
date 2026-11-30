@@ -259,3 +259,90 @@ export function getSellerMeta(rawSeller?: string | null) {
     display: trimmed,
   };
 }
+
+export const MIN_WITHDRAWAL_RP = 1000;
+
+export const PAYOUT_CHANNELS = [
+  {
+    id: "DANA",
+    name: "DANA",
+    kind: "ewallet" as const,
+    accountLabel: "Nomor HP Terdaftar DANA",
+    placeholder: "0812xxxxxxxx",
+    shortCode: "DN",
+    accentBg: "bg-[#118EEA]/12 text-[#0D75C4] dark:text-[#5CB6FA]",
+    badgeClass: "border-[#118EEA]/35 bg-[#118EEA]/10",
+  },
+  {
+    id: "GoPay",
+    name: "GoPay",
+    kind: "ewallet" as const,
+    accountLabel: "Nomor HP Terdaftar GoPay",
+    placeholder: "0812xxxxxxxx",
+    shortCode: "GP",
+    accentBg: "bg-[#00AED6]/12 text-[#0088AA] dark:text-[#4AD9FA]",
+    badgeClass: "border-[#00AED6]/35 bg-[#00AED6]/10",
+  },
+  {
+    id: "OVO",
+    name: "OVO",
+    kind: "ewallet" as const,
+    accountLabel: "Nomor HP Terdaftar OVO",
+    placeholder: "0812xxxxxxxx",
+    shortCode: "OV",
+    accentBg: "bg-[#4C3494]/12 text-[#4C3494] dark:text-[#B39DF7]",
+    badgeClass: "border-[#4C3494]/35 bg-[#4C3494]/10",
+  },
+  {
+    id: "ShopeePay",
+    name: "ShopeePay",
+    kind: "ewallet" as const,
+    accountLabel: "Nomor HP Terdaftar ShopeePay",
+    placeholder: "0812xxxxxxxx",
+    shortCode: "SP",
+    accentBg: "bg-[#EE4D2D]/12 text-[#C8371B] dark:text-[#FF856D]",
+    badgeClass: "border-[#EE4D2D]/35 bg-[#EE4D2D]/10",
+  },
+  {
+    id: "LinkAja",
+    name: "LinkAja",
+    kind: "ewallet" as const,
+    accountLabel: "Nomor HP Terdaftar LinkAja",
+    placeholder: "0812xxxxxxxx",
+    shortCode: "LA",
+    accentBg: "bg-[#E31F26]/12 text-[#BD161C] dark:text-[#FF7C80]",
+    badgeClass: "border-[#E31F26]/35 bg-[#E31F26]/10",
+  },
+  {
+    id: "Transfer Bank BCA",
+    name: "Bank BCA",
+    kind: "bank" as const,
+    accountLabel: "Nomor Rekening BCA",
+    placeholder: "Contoh: 5470123456",
+    shortCode: "BCA",
+    accentBg: "bg-[#005BAA]/12 text-[#005BAA] dark:text-[#66B2F5]",
+    badgeClass: "border-[#005BAA]/35 bg-[#005BAA]/10",
+  },
+  {
+    id: "Transfer Bank Mandiri",
+    name: "Bank Mandiri",
+    kind: "bank" as const,
+    accountLabel: "Nomor Rekening Mandiri",
+    placeholder: "Contoh: 1230009876543",
+    shortCode: "MDR",
+    accentBg: "bg-[#003D79]/12 text-[#003D79] dark:text-[#7FB8F2]",
+    badgeClass: "border-[#003D79]/35 bg-[#003D79]/10",
+  },
+  {
+    id: "Transfer Bank BRI",
+    name: "Bank BRI",
+    kind: "bank" as const,
+    accountLabel: "Nomor Rekening BRI",
+    placeholder: "Contoh: 034101001234567",
+    shortCode: "BRI",
+    accentBg: "bg-[#00529C]/12 text-[#00529C] dark:text-[#74B9FA]",
+    badgeClass: "border-[#00529C]/35 bg-[#00529C]/10",
+  },
+] as const;
+
+export type PayoutChannelId = (typeof PAYOUT_CHANNELS)[number]["id"];

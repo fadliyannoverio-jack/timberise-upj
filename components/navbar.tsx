@@ -34,13 +34,15 @@ async function NavbarWithSession() {
 
 function NavbarFallback() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95">
-      <div className="mx-auto flex h-[69px] max-w-6xl items-center justify-between px-4 sm:px-6">
-        <span className="text-base font-bold tracking-tight text-foreground">
-          TIMBERISE
-        </span>
-      </div>
-    </header>
+    <div className="studio-shell sticky top-0 z-40 pt-3">
+      <header className="dock-glass w-full rounded-2xl border border-border/90">
+        <div className="flex h-[60px] items-center justify-between px-4">
+          <span className="font-display text-base font-extrabold tracking-tight text-foreground">
+            TIMBERISE
+          </span>
+        </div>
+      </header>
+    </div>
   );
 }
 

@@ -7,16 +7,15 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-dm-sans), sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
-  --font-heading: var(--font-bricolage), var(--font-dm-sans), sans-serif;
-  --color-cedar: var(--cedar);
-  --color-cedar-soft: var(--cedar-soft);
-  --color-cedar-foreground: var(--cedar-foreground);
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-mono: var(--font-ibm-mono), ui-monospace, monospace;
+  --font-heading: var(--font-fraunces), Georgia, serif;
   --color-eco: var(--eco);
   --color-eco-soft: var(--eco-soft);
   --color-eco-foreground: var(--eco-foreground);
+  --color-terracotta: var(--terracotta);
+  --color-terracotta-foreground: var(--terracotta-foreground);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -54,86 +53,84 @@
 }
 
 :root {
-  /* Raw Linen & Deep Nordic Pine + Kiln Terracotta Accent */
-  --background: #f4f5f0;
-  --foreground: #111a14;
-  --card: #ffffff;
-  --card-foreground: #111a14;
-  --popover: #ffffff;
-  --popover-foreground: #111a14;
-  --primary: #143628;
-  --primary-foreground: #ffffff;
-  --secondary: #e8ece4;
-  --secondary-foreground: #111a14;
-  --muted: #ecefe9;
-  --muted-foreground: #48544b;
-  --accent: #fbf0ec;
-  --accent-foreground: #a83e14;
-  --cedar: #a83e14;
-  --cedar-soft: #fbf0ec;
-  --cedar-foreground: #ffffff;
-  --eco: #14532d;
-  --eco-soft: #e4efe7;
+  /* Tactile Birch Paper, Charred Oak Ink, Burnished Terracotta accent, Studio Pine metrics */
+  --background: #f4efe6;
+  --foreground: #191613;
+  --card: #fcfbf8;
+  --card-foreground: #191613;
+  --popover: #fcfbf8;
+  --popover-foreground: #191613;
+  --primary: #191613;
+  --primary-foreground: #fcfbf8;
+  --secondary: #eae2d3;
+  --secondary-foreground: #191613;
+  --muted: #ebe3d5;
+  --muted-foreground: #574f46;
+  --accent: #f6e7df;
+  --accent-foreground: #a83e1b;
+  --terracotta: #a83e1b;
+  --terracotta-foreground: #ffffff;
+  --eco: #165b44;
+  --eco-soft: #e2efe9;
   --eco-foreground: #ffffff;
-  --destructive: #b42318;
-  --border: #d5dcd0;
-  --input: #b8c2b3;
-  --ring: #a83e14;
-  --chart-1: #143628;
-  --chart-2: #a83e14;
-  --chart-3: #245c44;
-  --chart-4: #48544b;
-  --chart-5: #14532d;
-  --radius: 0.55rem;
-  --sidebar: #ebefe7;
-  --sidebar-foreground: #111a14;
-  --sidebar-primary: #143628;
+  --destructive: #a62626;
+  --border: #d9cfbe;
+  --input: #8c8070;
+  --ring: #a83e1b;
+  --chart-1: #165b44;
+  --chart-2: #a83e1b;
+  --chart-3: #2a785c;
+  --chart-4: #574f46;
+  --chart-5: #191613;
+  --radius: 0.75rem;
+  --sidebar: #ede6d9;
+  --sidebar-foreground: #191613;
+  --sidebar-primary: #a83e1b;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #dde4d7;
-  --sidebar-accent-foreground: #111a14;
-  --sidebar-border: #d5dcd0;
-  --sidebar-ring: #a83e14;
+  --sidebar-accent: #e3dac8;
+  --sidebar-accent-foreground: #191613;
+  --sidebar-border: #d9cfbe;
+  --sidebar-ring: #a83e1b;
 }
 
 .dark {
-  /* Charred Shou Sugi Ban & Pale Birch + Amber Cedar Accent */
-  --background: #0e1310;
-  --foreground: #eff3ee;
-  --card: #161d19;
-  --card-foreground: #eff3ee;
-  --popover: #1b241f;
-  --popover-foreground: #eff3ee;
-  --primary: #d8e4da;
-  --primary-foreground: #0e1310;
-  --secondary: #202923;
-  --secondary-foreground: #eff3ee;
-  --muted: #1b231e;
-  --muted-foreground: #a7b4aa;
-  --accent: #2c1e18;
-  --accent-foreground: #ee8354;
-  --cedar: #ee8354;
-  --cedar-soft: #2a1d17;
-  --cedar-foreground: #0e1310;
-  --eco: #6ee7a0;
-  --eco-soft: #172b20;
-  --eco-foreground: #0e1310;
-  --destructive: #f07167;
-  --border: #2a362e;
-  --input: #425247;
-  --ring: #ee8354;
-  --chart-1: #6ee7a0;
-  --chart-2: #ee8354;
-  --chart-3: #d8e4da;
-  --chart-4: #8ebaa0;
-  --chart-5: #439b6b;
-  --sidebar: #131915;
-  --sidebar-foreground: #eff3ee;
-  --sidebar-primary: #d8e4da;
-  --sidebar-primary-foreground: #0e1310;
-  --sidebar-accent: #202923;
-  --sidebar-accent-foreground: #eff3ee;
-  --sidebar-border: #2a362e;
-  --sidebar-ring: #ee8354;
+  /* Smoked Walnut night studio with warm Bone ink and Ember Terracotta CTA */
+  --background: #12100e;
+  --foreground: #f3ede2;
+  --card: #1b1714;
+  --card-foreground: #f3ede2;
+  --popover: #211c18;
+  --popover-foreground: #f3ede2;
+  --primary: #f3ede2;
+  --primary-foreground: #12100e;
+  --secondary: #25201b;
+  --secondary-foreground: #f3ede2;
+  --muted: #211c18;
+  --muted-foreground: #b5aa9b;
+  --accent: #322018;
+  --accent-foreground: #ee7b54;
+  --terracotta: #ee7b54;
+  --terracotta-foreground: #160d09;
+  --eco: #4fd19e;
+  --eco-soft: #132920;
+  --eco-foreground: #0c1914;
+  --destructive: #f27d72;
+  --border: #332c25;
+  --input: #73685b;
+  --ring: #ee7b54;
+  --chart-1: #4fd19e;
+  --chart-2: #ee7b54;
+  --chart-3: #34a87e;
+  --chart-4: #b5aa9b;
+  --chart-5: #f3ede2;
+  --sidebar: #171411;
+  --sidebar-foreground: #f3ede2;
+  --sidebar-primary: #ee7b54;
+  --sidebar-primary-foreground: #160d09;
+  --sidebar-accent: #25201b;
+  --sidebar-accent-foreground: #f3ede2;
+  --sidebar-border: #332c25;
+  --sidebar-ring: #ee7b54;
 }
 
 @layer base {
@@ -191,8 +188,72 @@
   button,
   a,
   [id] {
-    scroll-margin-top: 88px;
+    scroll-margin-top: 96px;
   }
+}
+
+/* Warm joinery wash anchored exclusively behind the top hero workspace */
+.hero-atelier-wash {
+  background:
+    radial-gradient(
+      55% 65% at 88% 12%,
+      rgba(168, 62, 27, 0.085) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      48% 55% at 8% 82%,
+      rgba(22, 91, 68, 0.08) 0%,
+      transparent 72%
+    ),
+    linear-gradient(180deg, #f7f3eb 0%, #f4efe6 100%);
+}
+
+.dark .hero-atelier-wash {
+  background:
+    radial-gradient(
+      55% 65% at 88% 12%,
+      rgba(238, 123, 84, 0.1) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      48% 55% at 8% 82%,
+      rgba(79, 209, 158, 0.08) 0%,
+      transparent 72%
+    ),
+    linear-gradient(180deg, #171411 0%, #12100e 100%);
+}
+
+/* Fluid full-width container with comfortable edge breathing room */
+.studio-shell {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3.2vw, 3.5rem);
+}
+
+/* Single-element floating navigation dock glass surface (R-10 compliant) */
+.dock-glass {
+  background: rgba(252, 251, 248, 0.78);
+  @apply backdrop-blur-xl backdrop-saturate-150;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 12px 30px -16px rgba(25, 22, 19, 0.18);
+}
+
+.dark .dock-glass {
+  background: rgba(24, 20, 17, 0.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 34px -14px rgba(0, 0, 0, 0.65);
+}
+
+/* Intentional terracotta CTA treatment */
+.btn-terracotta {
+  background: var(--terracotta);
+  color: var(--terracotta-foreground);
+}
+
+.btn-terracotta:hover {
+  filter: brightness(1.06);
 }
 
 .skip-link {
