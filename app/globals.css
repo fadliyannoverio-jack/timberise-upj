@@ -1,26 +1,220 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-dm-sans), sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-heading: var(--font-bricolage), var(--font-dm-sans), sans-serif;
+  --color-cedar: var(--cedar);
+  --color-cedar-soft: var(--cedar-soft);
+  --color-cedar-foreground: var(--cedar-foreground);
+  --color-eco: var(--eco);
+  --color-eco-soft: var(--eco-soft);
+  --color-eco-foreground: var(--eco-foreground);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.85);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  /* Raw Linen & Deep Nordic Pine + Kiln Terracotta Accent */
+  --background: #f4f5f0;
+  --foreground: #111a14;
+  --card: #ffffff;
+  --card-foreground: #111a14;
+  --popover: #ffffff;
+  --popover-foreground: #111a14;
+  --primary: #143628;
+  --primary-foreground: #ffffff;
+  --secondary: #e8ece4;
+  --secondary-foreground: #111a14;
+  --muted: #ecefe9;
+  --muted-foreground: #48544b;
+  --accent: #fbf0ec;
+  --accent-foreground: #a83e14;
+  --cedar: #a83e14;
+  --cedar-soft: #fbf0ec;
+  --cedar-foreground: #ffffff;
+  --eco: #14532d;
+  --eco-soft: #e4efe7;
+  --eco-foreground: #ffffff;
+  --destructive: #b42318;
+  --border: #d5dcd0;
+  --input: #b8c2b3;
+  --ring: #a83e14;
+  --chart-1: #143628;
+  --chart-2: #a83e14;
+  --chart-3: #245c44;
+  --chart-4: #48544b;
+  --chart-5: #14532d;
+  --radius: 0.55rem;
+  --sidebar: #ebefe7;
+  --sidebar-foreground: #111a14;
+  --sidebar-primary: #143628;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #dde4d7;
+  --sidebar-accent-foreground: #111a14;
+  --sidebar-border: #d5dcd0;
+  --sidebar-ring: #a83e14;
+}
+
+.dark {
+  /* Charred Shou Sugi Ban & Pale Birch + Amber Cedar Accent */
+  --background: #0e1310;
+  --foreground: #eff3ee;
+  --card: #161d19;
+  --card-foreground: #eff3ee;
+  --popover: #1b241f;
+  --popover-foreground: #eff3ee;
+  --primary: #d8e4da;
+  --primary-foreground: #0e1310;
+  --secondary: #202923;
+  --secondary-foreground: #eff3ee;
+  --muted: #1b231e;
+  --muted-foreground: #a7b4aa;
+  --accent: #2c1e18;
+  --accent-foreground: #ee8354;
+  --cedar: #ee8354;
+  --cedar-soft: #2a1d17;
+  --cedar-foreground: #0e1310;
+  --eco: #6ee7a0;
+  --eco-soft: #172b20;
+  --eco-foreground: #0e1310;
+  --destructive: #f07167;
+  --border: #2a362e;
+  --input: #425247;
+  --ring: #ee8354;
+  --chart-1: #6ee7a0;
+  --chart-2: #ee8354;
+  --chart-3: #d8e4da;
+  --chart-4: #8ebaa0;
+  --chart-5: #439b6b;
+  --sidebar: #131915;
+  --sidebar-foreground: #eff3ee;
+  --sidebar-primary: #d8e4da;
+  --sidebar-primary-foreground: #0e1310;
+  --sidebar-accent: #202923;
+  --sidebar-accent-foreground: #eff3ee;
+  --sidebar-border: #2a362e;
+  --sidebar-ring: #ee8354;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    @apply font-sans;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  label:has(> input[type="checkbox"], > input[type="radio"]),
+  [role="button"],
+  [role="tab"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  input[type="submit"],
+  input[type="button"],
+  input[type="reset"] {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed !important;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  input,
+  select,
+  textarea,
+  button,
+  a,
+  [id] {
+    scroll-margin-top: 88px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.skip-link {
+  position: absolute;
+  top: -64px;
+  left: 16px;
+  z-index: 60;
+  border-radius: 0.5rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: top 150ms ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
