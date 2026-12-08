@@ -1,48 +1,45 @@
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 import * as schema from "./schema";
 
 const connectionString = process.env.DATABASE_URL;
 
 const globalForPostgres = globalThis as unknown as {
-  postgresClient?: ReturnType<typeof postgres>;
+  pgPool?: Pool;
   drizzleDb?: ReturnType<typeof drizzle<typeof schema>>;
 };
 
-function getClient() {
+function getPool(): Pool {
   if (!connectionString || connectionString.includes("[YOUR-PASSWORD]")) {
     throw new Error(
       "DATABASE_URL belum dikonfigurasi dengan password database Supabase pada file .env."
     );
   }
 
-  if (!globalForPostgres.postgresClient) {
-    // Serverless-safe settings for Supavisor transaction mode (port 6543):
-    // - prepare: false required by Supavisor transaction mode
-    // - ssl: "require" matches Supabase TLS and avoids plaintext fallback delays
-    // - small pool (max: 3) + short idle_timeout avoid stale sockets across Vercel freezes
-    // - query_timeout prevents hung Supavisor sockets from blocking SSR for 2 minutes
-    globalForPostgres.postgresClient = postgres(connectionString, {
-      prepare: false,
-      ssl: "require",
+  if (!globalForPostgres.pgPool) {
+    // node-postgres uses unnamed queries by default (compatible with Supavisor transaction mode port 6543)
+    // and avoids the extended-query PARSE pipelining hangs seen with postgres.js v4.
+    const pool = new Pool({
+      connectionString,
+      ssl: { rejectUnauthorized: false },
       max: 3,
-      idle_timeout: 10,
-      max_lifetime: 60 * 5,
-      connect_timeout: 15,
-      query_timeout: 12,
-      queue_timeout: 12,
-      cancel_timeout: 3,
-      fetch_types: false,
-      unref_sockets: true,
+      idleTimeoutMillis: 10000,
+      connectionTimeoutMillis: 12000,
+      query_timeout: 10000,
+      allowExitOnIdle: true,
     });
+    pool.on("error", (err) => {
+      console.error("[drizzle] Idle pg pool error:", err.message);
+    });
+    globalForPostgres.pgPool = pool;
   }
 
-  return globalForPostgres.postgresClient;
+  return globalForPostgres.pgPool;
 }
 
 function getDb() {
   if (!globalForPostgres.drizzleDb) {
-    globalForPostgres.drizzleDb = drizzle(getClient(), { schema });
+    globalForPostgres.drizzleDb = drizzle(getPool(), { schema });
   }
   return globalForPostgres.drizzleDb;
 }
@@ -53,22 +50,18 @@ function isTransientDbError(err: unknown): boolean {
   const code = typeof record.code === "string" ? record.code : "";
   const msg = typeof record.message === "string" ? record.message : "";
   if (
-    code === "QUERY_TIMEOUT" ||
-    code === "QUEUE_TIMEOUT" ||
-    code === "CONNECT_TIMEOUT" ||
-    code === "CONNECTION_CLOSED" ||
-    code === "CONNECTION_ENDED" ||
-    code === "CONNECTION_DESTROYED" ||
     code === "ECONNRESET" ||
     code === "EPIPE" ||
     code === "ETIMEDOUT" ||
+    code === "ENOTFOUND" ||
     code === "57014" ||
-    code === "08006"
+    code === "08006" ||
+    code === "08001"
   ) {
     return true;
   }
   if (
-    /timeout|closed|ended|destroyed|broken pipe|ECONNRESET|EPIPE|ETIMEDOUT/i.test(
+    /timeout|terminated|closed|ended|broken pipe|ECONNRESET|EPIPE|ETIMEDOUT|Connection terminated/i.test(
       msg
     )
   ) {

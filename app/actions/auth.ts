@@ -3,7 +3,7 @@
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { db } from "@/drizzle";
+import { db, withDbRetry } from "@/drizzle";
 import { users, type UserRole } from "@/drizzle/schema";
 import { createClient } from "@/utils/supabase/server";
 import { cookies } from "next/headers";
@@ -54,13 +54,51 @@ export async function loginAction(
     return { error: "Masukkan username/email dan password Anda." };
   }
 
+  const isEmail = identifier.includes("@");
+
+  // Fast path for username logins (including legacy MD5 accounts like tokokayu/admin)
+  if (!isEmail) {
+    try {
+      const [dbUser] = await withDbRetry(() =>
+        db
+          .select()
+          .from(users)
+          .where(eq(users.username, identifier))
+          .limit(1)
+      );
+
+      if (dbUser && verifyStoredPassword(password, dbUser.password)) {
+        const role = normalizeRole(dbUser.role);
+        await setFallbackSessionCookie(dbUser.username, role);
+        revalidatePath("/", "layout");
+        redirect(getSafeNextPath(nextRaw, role));
+      }
+    } catch (err) {
+      if (
+        err &&
+        typeof err === "object" &&
+        "digest" in err &&
+        String((err as { digest?: unknown }).digest ?? "").startsWith(
+          "NEXT_REDIRECT"
+        )
+      ) {
+        throw err;
+      }
+      console.error("[auth] Username login DB lookup failed:", err);
+      return {
+        error:
+          "Koneksi ke database PostgreSQL gagal. Silakan coba lagi beberapa saat.",
+      };
+    }
+  }
+
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
-  const emailCandidate = identifier.includes("@")
+  const emailCandidate = isEmail
     ? identifier.toLowerCase()
     : toSyntheticEmail(identifier);
 
-  // 1. Try native Supabase Auth first.
+  // 2. Try native Supabase Auth (for email logins or Supabase Auth password updates).
   const { data: authData } = await supabase.auth.signInWithPassword({
     email: emailCandidate,
     password,
@@ -72,35 +110,37 @@ export async function loginAction(
         ? authData.user.user_metadata.username.trim()
         : "";
     const lookupUsername =
-      metaUsername ||
-      (identifier.includes("@")
-        ? emailCandidate.split("@")[0]
-        : identifier);
+      metaUsername || (isEmail ? emailCandidate.split("@")[0] : identifier);
 
     let role: UserRole = "user";
     let finalUsername = lookupUsername;
 
     try {
-      const [dbUser] = await db
-        .select({ username: users.username, role: users.role })
-        .from(users)
-        .where(eq(users.username, lookupUsername))
-        .limit(1);
+      const [dbUser] = await withDbRetry(() =>
+        db
+          .select({ username: users.username, role: users.role })
+          .from(users)
+          .where(eq(users.username, lookupUsername))
+          .limit(1)
+      );
 
       if (dbUser) {
         role = normalizeRole(dbUser.role);
         finalUsername = dbUser.username;
       } else {
-        await db.insert(users).values({
-          username: lookupUsername,
-          password: hashPassword(password),
-          role: "user",
-        });
+        await withDbRetry(() =>
+          db.insert(users).values({
+            username: lookupUsername,
+            password: hashPassword(password),
+            role: "user",
+          })
+        );
       }
-    } catch {
+    } catch (err) {
+      console.error("[auth] Post-Supabase login DB sync failed:", err);
       return {
         error:
-          "Koneksi ke database PostgreSQL gagal. Pastikan DATABASE_URL pada file .env sudah diisi password Supabase yang benar.",
+          "Koneksi ke database PostgreSQL gagal. Silakan coba lagi beberapa saat.",
       };
     }
 
@@ -109,57 +149,47 @@ export async function loginAction(
     redirect(getSafeNextPath(nextRaw, role));
   }
 
-  // 2. Legacy PHP/MD5 or public.users sync fallback.
-  let dbUser:
-    | { id: number; username: string; password: string; role: string }
-    | undefined;
-
-  try {
-    const lookupName = identifier.includes("@")
-      ? identifier.split("@")[0]
-      : identifier;
-    const [found] = await db
-      .select()
-      .from(users)
-      .where(eq(users.username, lookupName))
-      .limit(1);
-    dbUser = found;
-  } catch {
-    return {
-      error:
-        "Koneksi ke database PostgreSQL gagal. Pastikan DATABASE_URL pada file .env sudah diisi password Supabase yang benar.",
-    };
-  }
-
-  if (!dbUser || !verifyStoredPassword(password, dbUser.password)) {
-    return {
-      error:
-        "Username atau password tidak sesuai. Periksa kembali kredensial Anda.",
-    };
-  }
-
-  const role = normalizeRole(dbUser.role);
-
-  // Sync legacy user to Supabase Auth when password meets Supabase minimum length (>= 6).
-  if (password.length >= 6) {
+  // 3. Fallback check if email prefix matches a legacy public.users record.
+  if (isEmail) {
+    const lookupName = identifier.split("@")[0];
     try {
-      await supabase.auth.signUp({
-        email: toSyntheticEmail(dbUser.username),
-        password,
-        options: {
-          data: {
-            username: dbUser.username,
-          },
-        },
-      });
-    } catch {
-      // Non-fatal: fallback signed cookie maintains authenticated session.
+      const [dbUser] = await withDbRetry(() =>
+        db
+          .select()
+          .from(users)
+          .where(eq(users.username, lookupName))
+          .limit(1)
+      );
+
+      if (dbUser && verifyStoredPassword(password, dbUser.password)) {
+        const role = normalizeRole(dbUser.role);
+        await setFallbackSessionCookie(dbUser.username, role);
+        revalidatePath("/", "layout");
+        redirect(getSafeNextPath(nextRaw, role));
+      }
+    } catch (err) {
+      if (
+        err &&
+        typeof err === "object" &&
+        "digest" in err &&
+        String((err as { digest?: unknown }).digest ?? "").startsWith(
+          "NEXT_REDIRECT"
+        )
+      ) {
+        throw err;
+      }
+      console.error("[auth] Email-prefix login DB lookup failed:", err);
+      return {
+        error:
+          "Koneksi ke database PostgreSQL gagal. Silakan coba lagi beberapa saat.",
+      };
     }
   }
 
-  await setFallbackSessionCookie(dbUser.username, role);
-  revalidatePath("/", "layout");
-  redirect(getSafeNextPath(nextRaw, role));
+  return {
+    error:
+      "Username atau password tidak sesuai. Periksa kembali kredensial Anda.",
+  };
 }
 
 export async function registerAction(
