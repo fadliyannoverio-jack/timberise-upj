@@ -1,7 +1,7 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { db } from "@/drizzle";
 import { pesanan, produkKerajinan, vouchers } from "@/drizzle/schema";
 import { requireRole } from "@/lib/auth";
@@ -86,6 +86,8 @@ export async function createProductMitraAction(
     return { ok: false, message: "Gagal menambahkan produk ke database." };
   }
 
+  updateTag("products");
+  revalidatePath("/");
   revalidatePath("/mitra");
   revalidatePath("/marketplace");
   revalidatePath("/admin");
@@ -144,6 +146,9 @@ export async function updateProductMitraAction(
     return { ok: false, message: "Gagal memperbarui produk." };
   }
 
+  updateTag("products");
+  updateTag(`product-${id}`);
+  revalidatePath("/");
   revalidatePath("/mitra");
   revalidatePath("/marketplace");
   revalidatePath(`/marketplace/${id}`);
@@ -169,6 +174,9 @@ export async function deleteProductMitraAction(
     return { ok: false, message: "Gagal menghapus produk." };
   }
 
+  updateTag("products");
+  updateTag(`product-${productId}`);
+  revalidatePath("/");
   revalidatePath("/mitra");
   revalidatePath("/marketplace");
   revalidatePath("/admin");

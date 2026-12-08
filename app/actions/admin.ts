@@ -1,7 +1,7 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { db } from "@/drizzle";
 import {
   dataSampah,
@@ -48,6 +48,7 @@ export async function createSampahAdminAction(
     return { ok: false, message: "Gagal menambahkan data limbah." };
   }
 
+  updateTag("waste-telemetry");
   revalidatePath("/");
   revalidatePath("/admin");
   return { ok: true, message: "Data volume limbah berhasil ditambahkan." };
@@ -78,6 +79,7 @@ export async function updateSampahAdminAction(
     return { ok: false, message: "Gagal memperbarui data limbah." };
   }
 
+  updateTag("waste-telemetry");
   revalidatePath("/");
   revalidatePath("/admin");
   return { ok: true, message: "Data limbah berhasil diperbarui." };
@@ -93,6 +95,7 @@ export async function deleteSampahAdminAction(
     return { ok: false, message: "Gagal menghapus data limbah." };
   }
 
+  updateTag("waste-telemetry");
   revalidatePath("/");
   revalidatePath("/admin");
   return { ok: true, message: "Data limbah berhasil dihapus." };
@@ -170,6 +173,8 @@ export async function createProductAdminAction(
     return { ok: false, message: "Gagal menyimpan produk ke database." };
   }
 
+  updateTag("products");
+  revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/marketplace");
   return { ok: true, message: `Produk "${namaProduk}" berhasil ditambahkan.` };
@@ -221,6 +226,9 @@ export async function updateProductAdminAction(
     return { ok: false, message: "Gagal memperbarui produk." };
   }
 
+  updateTag("products");
+  updateTag(`product-${id}`);
+  revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/marketplace");
   revalidatePath(`/marketplace/${id}`);
@@ -238,6 +246,9 @@ export async function deleteProductAdminAction(
     return { ok: false, message: "Gagal menghapus produk." };
   }
 
+  updateTag("products");
+  updateTag(`product-${id}`);
+  revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/marketplace");
   revalidatePath("/mitra");

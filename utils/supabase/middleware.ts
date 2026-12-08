@@ -11,6 +11,51 @@ const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const PROTECTED_PREFIXES = ["/admin", "/mitra", "/dompet", "/pesanan-saya", "/checkout"];
 
 export async function updateSession(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const requiresAuth = PROTECTED_PREFIXES.some((prefix) =>
+    pathname.startsWith(prefix)
+  );
+
+  const hasSupabaseCookie = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-"));
+
+  const fallbackCookie = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+  const fallbackSession = fallbackCookie
+    ? await verifySessionToken(fallbackCookie)
+    : null;
+
+  // Fast path: skip Supabase Auth round-trip when the visitor has no Supabase auth cookie.
+  if (!hasSupabaseCookie) {
+    if (requiresAuth && !fallbackSession) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = "/login";
+      loginUrl.searchParams.set("next", pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+
+    if (fallbackSession) {
+      const role = fallbackSession.role;
+      if (pathname.startsWith("/admin") && role !== "admin") {
+        const target = request.nextUrl.clone();
+        target.pathname = role === "mitra" ? "/mitra" : "/";
+        return NextResponse.redirect(target);
+      }
+      if (pathname.startsWith("/mitra") && role !== "mitra") {
+        const target = request.nextUrl.clone();
+        target.pathname = role === "admin" ? "/admin" : "/";
+        return NextResponse.redirect(target);
+      }
+      if (pathname.startsWith("/dompet") && role !== "admin" && role !== "mitra") {
+        const target = request.nextUrl.clone();
+        target.pathname = "/";
+        return NextResponse.redirect(target);
+      }
+    }
+
+    return NextResponse.next({ request });
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   });
@@ -40,15 +85,7 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
 
-  const fallbackCookie = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  const fallbackSession = await verifySessionToken(fallbackCookie);
-
   const isAuthenticated = Boolean(claims) || Boolean(fallbackSession);
-  const { pathname } = request.nextUrl;
-
-  const requiresAuth = PROTECTED_PREFIXES.some((prefix) =>
-    pathname.startsWith(prefix)
-  );
 
   if (requiresAuth && !isAuthenticated) {
     const loginUrl = request.nextUrl.clone();

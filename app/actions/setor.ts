@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { db } from "@/drizzle";
 import { dataSampah, logSetor } from "@/drizzle/schema";
 import { getSessionUser } from "@/lib/auth";
@@ -70,6 +70,7 @@ export async function submitSetorAction(
     };
   }
 
+  updateTag("waste-telemetry");
   revalidatePath("/");
   revalidatePath("/setor");
   revalidatePath("/pesanan-saya");

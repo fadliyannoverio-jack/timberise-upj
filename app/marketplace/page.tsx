@@ -1,9 +1,8 @@
 import * as React from "react";
 import { Suspense } from "react";
-import { desc } from "drizzle-orm";
 import { AlertCircle } from "lucide-react";
-import { db } from "@/drizzle";
-import { produkKerajinan } from "@/drizzle/schema";
+import type { produkKerajinan } from "@/drizzle/schema";
+import { getAllMarketplaceProducts } from "@/lib/public-data";
 import { MarketplaceCatalog } from "@/components/marketplace-catalog";
 import { PageEntrance } from "@/components/motion-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,10 +12,7 @@ async function MarketplaceLoader() {
   let loadError: string | null = null;
 
   try {
-    products = await db
-      .select()
-      .from(produkKerajinan)
-      .orderBy(desc(produkKerajinan.id));
+    products = await getAllMarketplaceProducts();
   } catch (err) {
     loadError =
       err instanceof Error

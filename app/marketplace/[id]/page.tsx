@@ -1,10 +1,8 @@
 import * as React from "react";
 import { Suspense } from "react";
 import Link from "next/link";
-import { eq } from "drizzle-orm";
 import { AlertCircle, ArrowLeft } from "lucide-react";
-import { db } from "@/drizzle";
-import { produkKerajinan } from "@/drizzle/schema";
+import { getMarketplaceProductById } from "@/lib/public-data";
 import { getSessionUser } from "@/lib/auth";
 import { formatRupiah, getSellerMeta } from "@/lib/constants";
 import { ProductDetailActions } from "@/components/product-detail-actions";
@@ -33,12 +31,7 @@ async function ProductDetailContent({ id }: { id: number }) {
 
   let produk;
   try {
-    const [found] = await db
-      .select()
-      .from(produkKerajinan)
-      .where(eq(produkKerajinan.id, id))
-      .limit(1);
-    produk = found;
+    produk = await getMarketplaceProductById(id);
   } catch (err) {
     return (
       <div

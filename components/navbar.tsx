@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Suspense } from "react";
 import { eq, sql } from "drizzle-orm";
-import { db } from "@/drizzle";
+import { db, withDbRetry } from "@/drizzle";
 import { keranjang } from "@/drizzle/schema";
 import { getSessionUser } from "@/lib/auth";
 import { NavbarClient } from "@/components/navbar-client";
@@ -12,12 +12,14 @@ async function NavbarWithSession() {
 
   if (user) {
     try {
-      const [row] = await db
-        .select({
-          total: sql<number>`coalesce(sum(${keranjang.jumlah}), 0)`,
-        })
-        .from(keranjang)
-        .where(eq(keranjang.username, user.username));
+      const [row] = await withDbRetry(() =>
+        db
+          .select({
+            total: sql<number>`coalesce(sum(${keranjang.jumlah}), 0)`,
+          })
+          .from(keranjang)
+          .where(eq(keranjang.username, user.username))
+      );
       cartCount = Number(row?.total ?? 0);
     } catch {
       cartCount = 0;

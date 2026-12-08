@@ -1,10 +1,9 @@
 import * as React from "react";
 import { Suspense } from "react";
 import Link from "next/link";
-import { asc, desc, eq } from "drizzle-orm";
 import { AlertCircle, MapPin, Recycle } from "lucide-react";
-import { db } from "@/drizzle";
-import { dataSampah, produkKerajinan } from "@/drizzle/schema";
+import type { produkKerajinan } from "@/drizzle/schema";
+import { getFeaturedCrafts, getHeroWasteRows } from "@/lib/public-data";
 import {
   CO2_FACTOR_KG_PER_KG_WOOD,
   MAIN_DROP_POINT,
@@ -28,14 +27,7 @@ async function HeroTelemetrySection() {
   let loadError: string | null = null;
 
   try {
-    rows = await db
-      .select({
-        tanggalUpdate: dataSampah.tanggalUpdate,
-        jumlahTonase: dataSampah.jumlahTonase,
-      })
-      .from(dataSampah)
-      .where(eq(dataSampah.kecamatan, MAIN_DROP_POINT))
-      .orderBy(asc(dataSampah.tanggalUpdate), asc(dataSampah.id));
+    rows = await getHeroWasteRows();
   } catch (err) {
     loadError =
       err instanceof Error
@@ -210,11 +202,7 @@ async function FeaturedCraftShowcase() {
   let loadError: string | null = null;
 
   try {
-    crafts = await db
-      .select()
-      .from(produkKerajinan)
-      .orderBy(desc(produkKerajinan.id))
-      .limit(4);
+    crafts = await getFeaturedCrafts(4);
   } catch (err) {
     loadError =
       err instanceof Error

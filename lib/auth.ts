@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
-import { db } from "@/drizzle";
+import { db, withDbRetry } from "@/drizzle";
 import { users, type UserRole } from "@/drizzle/schema";
 import { createClient } from "@/utils/supabase/server";
 import {
@@ -87,30 +87,39 @@ function normalizeRole(rawRole: string | null | undefined): UserRole {
 
 export async function getSessionUser(): Promise<SessionUser | null> {
   const cookieStore = await cookies();
-  const supabase = createClient(cookieStore);
+  const hasSupabaseCookie = cookieStore
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-"));
+  const rawCookie = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+
+  if (!hasSupabaseCookie && !rawCookie) {
+    return null;
+  }
 
   let resolvedUsername: string | null = null;
   let authSource: "supabase" | "legacy-sync" = "supabase";
 
-  try {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+  if (hasSupabaseCookie) {
+    const supabase = createClient(cookieStore);
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
 
-    if (user) {
-      const metaUsername =
-        typeof user.user_metadata?.username === "string"
-          ? user.user_metadata.username.trim()
-          : "";
-      resolvedUsername =
-        metaUsername || (user.email ? user.email.split("@")[0] : null);
+      if (user) {
+        const metaUsername =
+          typeof user.user_metadata?.username === "string"
+            ? user.user_metadata.username.trim()
+            : "";
+        resolvedUsername =
+          metaUsername || (user.email ? user.email.split("@")[0] : null);
+      }
+    } catch {
+      // Continue to check signed fallback session cookie.
     }
-  } catch {
-    // Continue to check signed fallback session cookie.
   }
 
-  if (!resolvedUsername) {
-    const rawCookie = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  if (!resolvedUsername && rawCookie) {
     const verified = await verifySessionToken(rawCookie);
     if (verified) {
       resolvedUsername = verified.username;
@@ -123,15 +132,17 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   }
 
   try {
-    const [dbUser] = await db
-      .select({
-        id: users.id,
-        username: users.username,
-        role: users.role,
-      })
-      .from(users)
-      .where(eq(users.username, resolvedUsername))
-      .limit(1);
+    const [dbUser] = await withDbRetry(() =>
+      db
+        .select({
+          id: users.id,
+          username: users.username,
+          role: users.role,
+        })
+        .from(users)
+        .where(eq(users.username, resolvedUsername))
+        .limit(1)
+    );
 
     if (!dbUser) {
       return null;
@@ -145,7 +156,6 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     };
   } catch {
     // If DB is unreachable while fallback cookie exists, fall back cleanly on signed cookie claims.
-    const rawCookie = cookieStore.get(SESSION_COOKIE_NAME)?.value;
     const verified = await verifySessionToken(rawCookie);
     if (verified && verified.username === resolvedUsername) {
       return {
